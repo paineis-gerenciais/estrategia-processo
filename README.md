@@ -5,7 +5,7 @@ Atividade em grupo: ligar as **26 metas do mapa estratégico** do CBMMT (PECBM-M
 Para cada meta, o grupo marca os processos que contribuem diretamente para ela. No fim, o painel mostra as metas sem processo, os processos (e macroprocessos) sem meta e a matriz com todas as ligações.
 
 - **Site:** https://paineis-gerenciais.github.io/estrategia-processo/
-- **Demanda:** [#1](https://github.com/paineis-gerenciais/estrategia-processo/issues/1); v1.1.0: [#4](https://github.com/paineis-gerenciais/estrategia-processo/issues/4)
+- **Demanda:** [#1](https://github.com/paineis-gerenciais/estrategia-processo/issues/1); v1.1.0: [#4](https://github.com/paineis-gerenciais/estrategia-processo/issues/4); v1.2.0 (painel "Do escopo à avaliação"): [#5](https://github.com/paineis-gerenciais/estrategia-processo/issues/5)
 - **Padrão:** `paineis-gerenciais/padroes`. Perfil **P3 (público)**, hospedagem **GitHub Pages**, painel sem build.
 - **Estado:** v1.1.1 no ar desde 2026-12-06, com o banco ligado (projeto Firebase `estrategia-processo`): trava de edição, tela do facilitador (com exportar e importar JSON), tela 7 oculta e aba escondida que para de renovar a trava. Conferida no site em 2026-12-06 (gravação, só ver, assumir a edição, facilitador, exportar e apagar).
 
@@ -31,6 +31,14 @@ Botão **Facilitador**, no alto. Mostra todos os grupos com metas confirmadas, l
 Dá para abrir as telas e os resultados de cada grupo (só ver) e apagar um grupo de vez, digitando o nome para confirmar. Não tem senha (risco aceito na issue #4).
 **Exportar JSON** baixa uma cópia de todos os grupos; **Importar JSON** devolve uma cópia ao banco (cria os que faltam e substitui os que existem, menos os em uso agora).
 
+## Segundo painel: "Do escopo à avaliação"
+
+Na subpasta `escopo-avaliacao/` (https://paineis-gerenciais.github.io/estrategia-processo/escopo-avaliacao/), demanda [#5](https://github.com/paineis-gerenciais/estrategia-processo/issues/5).
+
+- **Grupos:** introdução e nome do grupo → **parte 1** (escopo resumido, cronograma resumido e principais riscos, com **Concluído** no canto inferior esquerdo) → espera pelo sorteio → instrução da parte 2 → **parte 2**, com a proposta do outro grupo ao lado (o que está ambíguo no escopo, se o cronograma é factível e que risco não foi identificado). Depois de concluída, cada parte fica travada.
+- **Facilitador** (link "Sou o facilitador" na introdução): andamento em tempo real, **Sortear** (ninguém avalia a própria proposta e cada proposta tem um avaliador só; depois do primeiro sorteio, só os atrasados, a partir de 2), cada dupla lado a lado, **Exportar PDF** e **Nova rodada**.
+- Mesmo Firebase e mesmo `config.js` do painel principal, com coleções próprias (`escopo` e `escopoRodadas`).
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -42,6 +50,7 @@ Dá para abrir as telas e os resultados de cada grupo (só ver) e apagar um grup
 | `logo-esquerda.png`, `logo-direita.png` | Logos do cabeçalho: CBMMT e FDC (as mesmas do `cadeia-valor`) |
 | `favicon.svg`, `favicon-32.png` | Ícone dos Painéis Gerenciais (do `padroes`) |
 | `vendor/firebase/13.0.0/` | SDK do Firebase servido pelo próprio site (origem em `ORIGEM.json`) |
+| `escopo-avaliacao/` | Painel "Do escopo à avaliação" (usa `../css/estilo.css`, `../config.js`, `../vendor/` e as logos da raiz) |
 | `testes/` | Testes (ver `CLAUDE.md`) |
 
 Fontes dos dados: slide 2 (PECBM-MT 2022–2030, assinado em 29/05/2023, seção 5) e slide 3 (imagem da cadeia de valor CBM/MT) da apresentação da atividade.

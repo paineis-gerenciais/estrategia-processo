@@ -9,8 +9,10 @@ const pacote = JSON.parse(readFileSync("package.json", "utf8"));
 const versao = pacote.devDependencies.firebase;
 const pasta = `vendor/firebase/${versao}`;
 
-test("versão do SDK igual em package.json e js/armazenamento.js", () => {
-  assert.match(readFileSync("js/armazenamento.js", "utf8"), new RegExp(`VERSAO_SDK = "${versao.replace(/\./g, "\\.")}"`));
+test("versão do SDK igual em package.json e nos dois js/armazenamento.js (painel principal e escopo-avaliacao)", () => {
+  for (const arquivo of ["js/armazenamento.js", "escopo-avaliacao/js/armazenamento.js"]) {
+    assert.match(readFileSync(arquivo, "utf8"), new RegExp(`VERSAO_SDK = "${versao.replace(/\./g, "\\.")}"`), arquivo);
+  }
 });
 
 test("arquivos do SDK conferem com o manifesto", () => {

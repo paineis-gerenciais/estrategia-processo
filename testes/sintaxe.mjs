@@ -17,21 +17,25 @@ function conferir(codigo, nome) {
   }
 }
 
-const html = readFileSync("index.html", "utf8");
-const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-scripts.forEach(([, atributos, codigo], i) => {
-  if (/\bsrc\s*=/i.test(atributos)) return;                                  // externo
-  if (/type\s*=\s*["']?(module|application\/(ld\+)?json|text\/(template|html))/i.test(atributos)) return;
-  if (!codigo.trim()) return;
-  conferir(codigo, `index.html (script ${i + 1})`);
-});
+// Painel principal e o painel da subpasta escopo-avaliacao/ (issue #5).
+for (const pagina of ["index.html", "escopo-avaliacao/index.html"]) {
+  const html = readFileSync(pagina, "utf8");
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+  scripts.forEach(([, atributos, codigo], i) => {
+    if (/\bsrc\s*=/i.test(atributos)) return;                                  // externo
+    if (/type\s*=\s*["']?(module|application\/(ld\+)?json|text\/(template|html))/i.test(atributos)) return;
+    if (!codigo.trim()) return;
+    conferir(codigo, `${pagina} (script ${i + 1})`);
+  });
+}
 
 for (const arquivo of ["sw.js", "service-worker.js", "config.js"]) {
   if (existsSync(arquivo)) conferir(readFileSync(arquivo, "utf8"), arquivo);
 }
-if (existsSync("js")) {
-  for (const f of readdirSync("js").filter((f) => f.endsWith(".js"))) {
-    conferir(readFileSync(`js/${f}`, "utf8"), `js/${f}`);
+for (const pasta of ["js", "escopo-avaliacao/js"]) {
+  if (!existsSync(pasta)) continue;
+  for (const f of readdirSync(pasta).filter((f) => f.endsWith(".js"))) {
+    conferir(readFileSync(`${pasta}/${f}`, "utf8"), `${pasta}/${f}`);
   }
 }
 
