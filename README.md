@@ -23,6 +23,7 @@ Para cada meta, o grupo marca os processos que contribuem diretamente para ela. 
 
 O primeiro computador a abrir um grupo edita. Os outros veem as mesmas telas, com as mudanças em tempo real, mas não alteram.
 Se quem edita trocar de grupo, ou ficar 1 minuto sem dar sinal (página fechada, sem internet), quem está vendo assume sozinho.
+Uma aba escondida (outra aba ou janela na frente) por mais de 5 minutos deixa de dar sinal: se houver outro computador vendo, ele assume.
 
 ## Tela do facilitador
 

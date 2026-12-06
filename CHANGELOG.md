@@ -4,6 +4,11 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 
 ## [Não publicado]
 
+## [1.1.1] — 2026-12-06
+
+### Alterado
+- Aba escondida há mais de 5 minutos para de renovar a trava, para não gastar a cota gratuita do Firebase com abas esquecidas. Ao voltar, a aba renova na hora: se ninguém assumiu, continua editando e relê o banco; se outro computador assumiu, fica só vendo, com aviso. Ajustável por `EP_CONFIG.pararOcultoSegundos` (#4).
+
 ## [1.1.0] — 2026-12-06
 
 ### Adicionado

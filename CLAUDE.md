@@ -45,7 +45,7 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 - Coleção `grupos`, um documento por grupo, id = nome sem acento, minúsculo, com hífens (`js/logica.js`, `idGrupo`).
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
 - Coleção `travas`, um documento por grupo em edição (mesmo id): `{ sessao, renovadaEm }`. `sessao` = 20 letras/números por aba (sessionStorage).
-  Quem edita renova a cada 15 s; quem só vê assume se a trava ficar parada por 60 s (`EP_CONFIG.travaSegundos` e `renovarSegundos` mudam isso nos testes). Transações garantem um só editor.
+  Quem edita renova a cada 15 s (para com a aba escondida há mais de 5 min, `pararOcultoSegundos`); quem só vê assume se a trava ficar parada por 60 s (`EP_CONFIG.travaSegundos` e `renovarSegundos` mudam isso nos testes). Transações garantem um só editor.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.
 - **Riscos aceitos pelo Daniel em 2026-12-06 (issue #4, v1.1.0):** a tela do facilitador, sem senha, lista todos os grupos e apaga grupos;
   a trava de edição vale só na tela (as regras não a impõem).

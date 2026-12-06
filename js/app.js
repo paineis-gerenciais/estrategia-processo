@@ -27,6 +27,8 @@
   var CHAVE_SESSAO = "estrategia-processo:sessao";
   var VALIDADE_MS = 1000 * (C.travaSegundos || 60);   // trava parada por mais que isso: outro pode assumir
   var RENOVAR_MS = 1000 * (C.renovarSegundos || 15);  // quem edita renova nesse intervalo
+  // Aba escondida há mais que isso para de renovar (economiza a cota do Firebase); ao voltar, renova e confere o banco.
+  var PARAR_OCULTO_MS = 1000 * (C.pararOcultoSegundos || 300);
 
   /* papel: "editor" (pode alterar), "leitor" (outro computador edita; só vê e assume se ele sair),
      "facilitador" (abriu o grupo pela tela do facilitador; só vê). */
@@ -209,6 +211,7 @@
       if (r.apagado) { grupoApagado(); return; }
       if (r.travado) { perderEdicao(); return; }
       if (r.onde === "banco") s.vistoNoBanco = true;
+      s.salvoNoBanco = r.onde === "banco" || A.modo() !== "firestore";
       avisar(r.aviso || (r.onde === "banco" ? "Salvo" : "Salvo neste navegador"), r.aviso ? "erro" : "ok");
     });
   }
@@ -221,6 +224,7 @@
     clearInterval(t.conferir);
     t.pararGrupo = t.pararTrava = t.renovar = t.conferir = t.renovando = null;
     t.vista = t.ultima = undefined;
+    t.pausada = false;
   }
 
   // Faixa acima do conteúdo: quem só vê sabe por quê.
@@ -275,10 +279,40 @@
     if (assumiu) avisar("Agora você pode editar: o outro computador saiu do grupo.", "ok destaque");
   }
 
+  function escondidaHaMuito() {
+    return document.hidden && t.ocultaDesde != null && Date.now() - t.ocultaDesde >= PARAR_OCULTO_MS;
+  }
+
   function renovar() {
     if (s.papel !== "editor") return;
+    if (escondidaHaMuito()) { t.pausada = true; return; }
     var id = s.grupoId;
     t.renovando = A.renovarTrava(id, SESSAO).then(function (r) { if (!r.ok && s.grupoId === id) perderEdicao(); }, function () { /* sem rede: tenta de novo */ });
+  }
+
+  // A aba voltou a ficar visível: renova na hora. Se a renovação estava parada, outro computador pode ter
+  // assumido e gravado nesse meio-tempo; quem continua editando relê o banco para não apagar o que foi feito.
+  function voltouAVer() {
+    var estavaPausada = t.pausada;
+    t.pausada = false;
+    t.ocultaDesde = null;
+    if (s.papel !== "editor") return;
+    var id = s.grupoId;
+    t.renovando = A.renovarTrava(id, SESSAO).then(function (r) {
+      if (s.grupoId !== id || s.papel !== "editor") return;
+      if (!r.ok) { perderEdicao(); return; }
+      if (!estavaPausada || !s.salvoNoBanco || A.modo() !== "firestore") return;
+      return A.carregar(id).then(function (c) {
+        if (s.grupoId !== id || s.papel !== "editor" || c.origem !== "banco" || !c.doc) return;
+        var doBanco = L.desserializar(D, c.doc, s.estado.nome);
+        if (JSON.stringify(L.serializar(D, doBanco)) === JSON.stringify(L.serializar(D, s.estado))) return;
+        s.estado = doBanco;
+        mostrarGrupo();
+        if ($("tela-facilitador").hidden && s.etapa >= 2) desenharTela(s.etapa);
+        if (s.metaAberta) { s.selecao = L.processosDaMeta(s.estado, s.metaAberta); desenharSelecao(); }
+        avisar("Respostas atualizadas com o que foi gravado enquanto esta aba estava escondida.", "ok destaque");
+      });
+    }, function () { /* sem rede: o relógio tenta de novo */ });
   }
 
   function virarLeitor() {
@@ -362,6 +396,7 @@
       pararTudo();
       s.grupoId = id;
       s.vistoNoBanco = carga.origem === "banco";
+      s.salvoNoBanco = carga.origem !== "local";
       s.estado = carga.doc ? L.desserializar(D, carga.doc, limpo) : L.estadoVazio(limpo);
       try { raiz.sessionStorage.setItem(CHAVE_GRUPO, limpo); } catch (e) { /* sem sessão */ }
       var p = L.progresso(D, s.estado);
@@ -617,7 +652,11 @@
     $("btn-apagar-cancelar").addEventListener("click", function () { f.apagando = null; $("dlg-apagar").close(); });
 
     // Aba que volta a ficar visível renova na hora (o navegador atrasa os relógios de abas escondidas).
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) renovar(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { t.ocultaDesde = Date.now(); return; }
+      voltouAVer();
+    });
+    if (document.hidden) t.ocultaDesde = Date.now();
 
     var anterior = null;
     try { anterior = raiz.sessionStorage.getItem(CHAVE_GRUPO); } catch (e) { /* sem sessão */ }
