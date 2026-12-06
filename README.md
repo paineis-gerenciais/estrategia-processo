@@ -7,7 +7,7 @@ Para cada meta, o grupo marca os processos que contribuem diretamente para ela. 
 - **Site:** https://paineis-gerenciais.github.io/estrategia-processo/
 - **Demanda:** [#1](https://github.com/paineis-gerenciais/estrategia-processo/issues/1); v1.1.0: [#4](https://github.com/paineis-gerenciais/estrategia-processo/issues/4)
 - **Padrão:** `paineis-gerenciais/padroes`. Perfil **P3 (público)**, hospedagem **GitHub Pages**, painel sem build.
-- **Estado:** v1.0.1 no ar desde 2026-12-06, com o banco ligado (projeto Firebase `estrategia-processo`). A v1.1.0 traz a trava de edição e a tela do facilitador.
+- **Estado:** v1.1.1 no ar desde 2026-12-06, com o banco ligado (projeto Firebase `estrategia-processo`): trava de edição, tela do facilitador (com exportar e importar JSON), tela 7 oculta e aba escondida que para de renovar a trava. Conferida no site em 2026-12-06 (gravação, só ver, assumir a edição, facilitador, exportar e apagar).
 
 ## As 7 telas
 
