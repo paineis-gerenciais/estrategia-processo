@@ -18,6 +18,8 @@ const cheia2 = { ambiguo: "a", cronograma: "b", risco: "c" };
 
 test("nome e id do grupo: iguais ao painel principal", () => {
   assert.equal(L.limparNomeGrupo("  Grupo   3 "), "Grupo 3");
+  assert.equal(L.limparNomeGrupo("Grupo\u200B \u202E2\u0007"), "Grupo 2", "sem caracteres invisíveis ou de controle");
+  assert.equal(L.limparNomeGrupo("Grupo Três 🔥"), "Grupo Três 🔥");
   assert.equal(L.idGrupo("Grupo Três!"), "grupo-tres");
   assert.equal(L.idGrupo("grupo  tres"), "grupo-tres");
   assert.equal(L.idGrupo("   "), "");

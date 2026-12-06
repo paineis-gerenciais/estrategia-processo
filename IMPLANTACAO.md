@@ -56,7 +56,8 @@ Usa o mesmo Firebase e o mesmo `config.js`; não há passo novo no console.
 3. Teste com dois aparelhos: entrem como `teste 1` e `teste 2`, preencham e concluam a parte 1. Num terceiro, clique em **Sou o facilitador** e em **Sortear**. Os dois aparelhos devem ir sozinhos para a parte 2. No fim, use **Nova rodada** para limpar a lista.
 
 No dia:
-- Abra a tela do facilitador no computador do projetor antes de os grupos entrarem. Se a turma anterior ainda aparece na lista, use **Nova rodada**.
+- Abra a tela do facilitador no computador do projetor antes de os grupos entrarem. Se a turma anterior ainda aparece na lista, use **Nova rodada** antes de os grupos entrarem: quem estiver preenchendo numa rodada encerrada volta para a introdução.
+- Só o facilitador deve abrir a tela do facilitador: cada tela aberta lê todas as gravações e gasta a cota gratuita do dia, que é a mesma do painel principal.
 - Espere a maioria concluir a parte 1 antes de sortear. Quem concluir depois entra no **Sortear atrasados**, que precisa de pelo menos 2 grupos.
 - Para guardar as respostas, use **Exportar PDF** (escolha "Salvar como PDF" na janela de impressão).
 - Os dados de cada rodada ficam em `escopoRodadas/<rodada>` no console. Para apagar, só por lá.

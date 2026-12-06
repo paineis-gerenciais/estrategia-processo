@@ -24,11 +24,11 @@
     "parte2-concluida": { texto: "Parte 2 concluída", classe: "s-concluida" }
   };
   var CHAVE_SESSAO = "escopo-avaliacao:grupo-atual";
-  var ESPERA_SALVAR = 1200; // ms sem digitar antes de salvar
+  var ESPERA_SALVAR = 4000; // ms sem digitar antes de salvar (poupa a cota gratuita do Firestore; também salva ao sair do campo)
 
   var s = {
     vista: "grupos", etapa: 1, rodada: null, grupoId: null, grupo: null, par: null, alvo: null,
-    pararPar: null, timer: null, fila: Promise.resolve(), sujo: false, concluirParte: null,
+    pararPar: null, pararRodada: null, timer: null, fila: Promise.resolve(), sujo: false, concluirParte: null,
     f: { rodada: null, grupos: {}, pares: [], parar: [] }
   };
 
@@ -157,10 +157,12 @@
         if (!s.sujo) status(A.modo() === "firestore" ? "Salvo" : "Salvo neste navegador", "ok");
         return true;
       }, function () {
+        if (s.grupoId !== id) return false;
         s.sujo = true;
         status("Não foi possível salvar. Confira a internet. O texto continua na tela; vamos tentar de novo.", "erro");
         clearTimeout(s.timer);
         s.timer = setTimeout(salvarAgora, 5000);
+        conferirRodada();
         return false;
       });
     });
@@ -234,7 +236,39 @@
       });
     }, function () {
       status("Sem conexão com o banco. Recarreguem a página.", "erro");
+      conferirRodada();
     });
+  }
+
+  /* ---------- rodada encerrada pelo facilitador ----------
+     As regras só abrem a rodada em uso. Se o facilitador começa outra, o grupo volta para a introdução. */
+  function ouvirRodadaDoGrupo() {
+    if (s.pararRodada) s.pararRodada();
+    var rodada = s.rodada;
+    s.pararRodada = A.ouvirRodada(function (r) { if (s.grupo && s.rodada === rodada && r && r !== rodada) rodadaEncerrada(); });
+  }
+
+  // Depois de uma falha, confere se a falha foi a troca de rodada.
+  function conferirRodada() {
+    var rodada = s.rodada;
+    A.obterRodada().then(function (r) { if (s.grupo && s.rodada === rodada && r !== rodada) rodadaEncerrada(); }, function () { /* sem conexão: a mensagem já está na tela */ });
+  }
+
+  function largarGrupo() {
+    clearTimeout(s.timer);
+    if (s.pararPar) s.pararPar();
+    if (s.pararRodada) s.pararRodada();
+    s.pararPar = null; s.pararRodada = null; s.sujo = false;
+    s.grupoId = null; s.grupo = null; s.par = null; s.alvo = null; s.rodada = null;
+    guardarSessao(null);
+  }
+
+  function rodadaEncerrada() {
+    largarGrupo();
+    status("");
+    $("nome-grupo").value = "";
+    $("erro-grupo").textContent = "O facilitador começou uma nova rodada. Entrem de novo com o nome do grupo.";
+    if (s.vista === "grupos") irPara(1); else s.etapa = 1;
   }
 
   /* ---------- entrar e trocar de grupo ---------- */
@@ -266,6 +300,7 @@
         btn.textContent = "Começar";
         if (!doc) salvarAgora(); else status("Respostas do grupo carregadas", "");
         ouvirPar();
+        ouvirRodadaDoGrupo();
         var destino = L.etapaInicial(s.grupo, false);
         if (s.vista === "facilitador") s.etapa = destino; else irPara(destino);
       })
@@ -280,9 +315,7 @@
   function trocarGrupo() {
     var antes = s.sujo ? salvarAgora() : Promise.resolve();
     antes.then(function () {
-      if (s.pararPar) s.pararPar();
-      s.pararPar = null; s.grupoId = null; s.grupo = null; s.par = null; s.alvo = null;
-      guardarSessao(null);
+      largarGrupo();
       status("");
       $("nome-grupo").value = "";
       irPara(1);
@@ -297,13 +330,24 @@
 
   function pararFacilitador() { s.f.parar.forEach(function (f) { f(); }); s.f.parar = []; }
 
-  function ouvirRodadaFacil(rodada) {
+  function ouvirRodadaFacil(rodada, jaTentou) {
     s.f.parar.slice(1).forEach(function (f) { f(); });
     s.f.parar = s.f.parar.slice(0, 1);
     s.f.rodada = rodada; s.f.grupos = {}; s.f.pares = [];
+    $("erro-facil").textContent = "";
     desenharFacilitador();
     if (!rodada) return;
-    var erro = function () { $("erro-facil").textContent = "Sem conexão com o banco. Recarregue a página."; };
+    // As regras fecham a rodada antiga: se a falha veio da troca de rodada, passa a ouvir a nova.
+    // Na mesma rodada, tenta de novo algumas vezes (ex.: a rodada acabou de ser criada) antes de avisar.
+    var tentativas = jaTentou || 0;
+    var erro = function () {
+      A.obterRodada().then(function (r) {
+        if (s.f.rodada !== rodada) return;
+        if (r !== rodada) ouvirRodadaFacil(r);
+        else if (tentativas++ < 3) setTimeout(function () { if (s.f.rodada === rodada) { s.f.rodada = null; ouvirRodadaFacil(rodada, tentativas); } }, 1500);
+        else $("erro-facil").textContent = "Sem conexão com o banco. Recarregue a página.";
+      }, function () { $("erro-facil").textContent = "Sem conexão com o banco. Recarregue a página."; });
+    };
     s.f.parar.push(A.ouvirGrupos(rodada, function (g) { if (s.f.rodada === rodada) { s.f.grupos = g; desenharFacilitador(); } }, erro));
     s.f.parar.push(A.ouvirPares(rodada, function (p) { if (s.f.rodada === rodada) { s.f.pares = p; desenharFacilitador(); } }, erro));
   }

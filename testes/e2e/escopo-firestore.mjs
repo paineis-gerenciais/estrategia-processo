@@ -108,7 +108,11 @@ try {
   assert.notEqual(nova, rodada);
   const antigos = await comoAdmin(async (db) => (await getDocs(collection(db, "escopoRodadas", rodada, "grupos"))).size);
   assert.equal(antigos, 2, "nova rodada não apaga nada");
-  console.log("  ✓ nova rodada: lista vazia, rodada antiga guardada");
+  await g2.waitForSelector('section[data-etapa="1"]:not([hidden])');
+  assert.match(await g2.locator("#erro-grupo").textContent(), /nova rodada/);
+  await f.waitForTimeout(1500);
+  assert.equal(await f.locator("#erro-facil").textContent(), "", "facilitador sem aviso de erro depois da troca");
+  console.log("  ✓ nova rodada: lista vazia, rodada antiga guardada e fechada; grupo aberto voltou para a introdução");
 
   // Outro navegador, mesmo nome, depois da troca de rodada: começa do zero.
   const g3 = await abrir();

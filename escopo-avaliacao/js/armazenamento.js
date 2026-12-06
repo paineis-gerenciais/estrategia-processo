@@ -99,7 +99,11 @@
       }).then(function () { return nova; });
     },
     ouvirRodada: function (aoMudar, aoErro) {
-      return ouvirFirestore(refAtual, function (snap) { aoMudar(snap.exists ? snap.data().rodada : null); }, aoErro);
+      // Só a rodada confirmada pelo servidor: as regras abrem a rodada nova só depois de gravada.
+      return ouvirFirestore(refAtual, function (snap) {
+        if (snap.metadata.hasPendingWrites) return;
+        aoMudar(snap.exists ? snap.data().rodada : null);
+      }, aoErro);
     },
     carregarGrupo: function (rodada, id) {
       return banco()

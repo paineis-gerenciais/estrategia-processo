@@ -57,7 +57,7 @@ async function jornada(nome, contexto) {
     catch (e) { falhas++; console.error(`  ✗ ${descricao}\n    ${e.message.split("\n")[0]}`); }
   };
   const visivel = (p, etapa) => p.waitForSelector(`section[data-etapa="${etapa}"]:not([hidden])`, { timeout: 5000 });
-  const salvo = (p) => p.waitForFunction(() => /Salvo/.test(document.getElementById("salvamento").textContent), null, { timeout: 5000 });
+  const salvo = (p) => p.waitForFunction(() => /Salvo/.test(document.getElementById("salvamento").textContent), null, { timeout: 10000 });
   async function entrar(p, nomeGrupo) {
     await p.fill("#nome-grupo", nomeGrupo);
     await p.click("#btn-comecar");
@@ -254,12 +254,15 @@ async function jornada(nome, contexto) {
   });
   await foto(f, "8-facilitador-depois");
 
-  await passo("nova rodada: lista vazia, nomes livres de novo", async () => {
+  await passo("nova rodada: lista vazia, grupos abertos voltam para a introdução, nomes livres de novo", async () => {
     await f.click("#btn-nova-rodada");
     await f.waitForSelector("#dlg-nova-rodada[open]");
     await f.click("#btn-rodada-sim");
     await f.waitForFunction(() => document.querySelectorAll("#facil-grupos tr").length === 0, null, { timeout: 5000 });
     assert.ok(await f.locator("#facil-vazio").isVisible());
+    await visivel(g3, 1);
+    assert.match(await g3.locator("#erro-grupo").textContent(), /nova rodada/);
+    assert.ok(await g3.locator("#grupo-atual").isHidden());
     const g5 = await abrir();
     await entrar(g5, "Grupo 2");
     assert.equal(await g5.locator('textarea[data-parte="1"][data-campo="escopo"]').inputValue(), "");

@@ -208,6 +208,34 @@ test("sorteio: não sorteia em rodada antiga", async () => {
   await assertFails(lotePares([{ avaliador: "a", alvo: "b" }, { avaliador: "b", alvo: "a" }], R_VELHA));
 });
 
+/* ---------- rodadas antigas fechadas (revisão de segurança, achado M1) ---------- */
+test("rodada antiga: não é lida, listada nem alterada, nem pelo id que fica em escopo/atual.anterior", async () => {
+  await gruposProntos(["a", "b"], R_VELHA);
+  await assertFails(getDocs(collection(db, "escopoRodadas", R_VELHA, "grupos")));
+  await assertFails(getDoc(refG("a", R_VELHA)));
+  await assertFails(getDocs(collection(db, "escopoRodadas", R_VELHA, "pares")));
+  await assertFails(getDocs(collection(db, "escopoRodadas", R_VELHA, "alvos")));
+  await assertFails(setDoc(refG("a", R_VELHA), grupo({ nome: "a", parte1: cheia1, parte1Concluida: true, parte2: cheia2 })), "editar a parte 2");
+  await assertFails(setDoc(refG("a", R_VELHA), grupo({ nome: "a", parte1: cheia1, parte1Concluida: true })), "salvar igual");
+});
+
+test("rodada: depois de trocar, a antiga fecha e não dá para voltar a ela", async () => {
+  await gruposProntos(["a"]);
+  await assertSucceeds(setDoc(doc(db, "escopo", "atual"), atual("rnovarodada1", R)));
+  await assertFails(getDoc(refG("a")), "grupo da rodada que acabou de fechar");
+  await assertFails(setDoc(refG("a"), grupo({ nome: "a", parte1: cheia1, parte1Concluida: true })));
+  await assertFails(setDoc(doc(db, "escopo", "atual"), atual(R, "rnovarodada1")), "voltar para a anterior");
+  await assertSucceeds(setDoc(doc(db, "escopo", "atual"), atual("rterceira01", "rnovarodada1")));
+});
+
+/* ---------- nome (revisão de segurança, achado B1) ---------- */
+test("nome: aceita acentos e emoji; recusa caracteres de controle e invisíveis", async () => {
+  await assertSucceeds(setDoc(refG("g1"), grupo({ nome: "Grupo Três — São José 🔥" })));
+  await assertFails(setDoc(refG("g2"), grupo({ nome: "Grupo \u202E2" })), "inversão de direção");
+  await assertFails(setDoc(refG("g3"), grupo({ nome: "Grupo\u200B2" })), "espaço de largura zero");
+  await assertFails(setDoc(refG("g4"), grupo({ nome: "Grupo\n2" })), "quebra de linha");
+});
+
 /* ---------- o resto continua fechado ---------- */
 test("coleções novas não abrem nada além do previsto; grupos do painel principal seguem fechados para listagem", async () => {
   await assertFails(setDoc(doc(db, "escopoRodadas", R), { a: 1 }));

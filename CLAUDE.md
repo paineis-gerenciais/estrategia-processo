@@ -55,7 +55,10 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
   `escopo/atual` (rodada em uso e a anterior), `escopoRodadas/{rodada}/grupos/{id}` (parte 1, parte 2 e se cada uma foi concluída),
   `escopoRodadas/{rodada}/pares/{avaliador}` e `.../alvos/{alvo}` (sorteio, gravados juntos em lotes de 4 pares por causa do limite de consultas das regras).
 - **Sem login no painel novo, risco aceito pelo Daniel em 2026-12-06 (issue #5):** quem tem o link abre a tela do facilitador, vê os grupos da rodada atual e as respostas deles e pode sortear.
-  As regras impedem: texto acima de 3000 caracteres por campo, mudança depois de "Concluído", parte 2 sem par sorteado, autoavaliação, segundo avaliador, apagar e criar grupo em rodada antiga. "Nova rodada" não apaga nada.
+  Como a lista mostra os nomes, quem tem o link também pode alterar e concluir as respostas de um grupo que ainda não concluiu (como no painel principal, onde basta saber o nome).
+  As regras impedem: texto acima de 3000 caracteres por campo, nome com caracteres de controle ou invisíveis, mudança depois de "Concluído", parte 2 sem par sorteado, autoavaliação, segundo avaliador e apagar.
+  Só a rodada em uso fica aberta: rodadas antigas não são lidas nem alteradas, e "nova rodada" não volta para a anterior. "Nova rodada" não apaga nada.
+- Cota gratuita: os dois painéis dividem a cota diária do plano Spark. O salvamento automático espera 4 s sem digitar, e cada tela de facilitador aberta lê cada gravação.
 - Permissões de verdade ficam em `firestore.rules` (esconder na tela não protege).
 - Texto do usuário sempre por `textContent` (nunca `innerHTML`).
 - O SDK do Firebase é servido de `vendor/` (sem CDN). Mesma versão das devDependencies.

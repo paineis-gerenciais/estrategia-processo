@@ -12,9 +12,10 @@
   var CAMPOS_PARTE1 = ["escopo", "cronograma", "riscos"];
   var CAMPOS_PARTE2 = ["ambiguo", "cronograma", "risco"];
 
-  // Nome como o grupo digitou, sem espaços sobrando; "" se vazio.
+  // Nome como o grupo digitou, sem espaços sobrando nem caracteres de controle ou invisíveis
+  // (as regras do Firestore recusam esses caracteres); "" se vazio.
   function limparNomeGrupo(nome) {
-    return String(nome == null ? "" : nome).replace(/\s+/g, " ").trim().slice(0, MAX_NOME);
+    return String(nome == null ? "" : nome).replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, MAX_NOME);
   }
 
   // Identificador do documento do grupo: "Grupo Três!" e "grupo  tres" dão o mesmo "grupo-tres".
