@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const pacote = JSON.parse(readFileSync("package.json", "utf8"));
 const versao = pacote.devDependencies.firebase;
@@ -20,5 +20,12 @@ test("arquivos do SDK conferem com o manifesto", () => {
     const [hash, arquivo] = linha.split(/\s+/);
     const real = createHash("sha256").update(readFileSync(`${pasta}/${arquivo}`)).digest("hex");
     assert.equal(real, hash, arquivo);
+  }
+});
+
+test("arquivos do SDK são idênticos aos do pacote firebase instalado (lockfile)", { skip: !existsSync("node_modules/firebase/package.json") && "sem node_modules" }, () => {
+  assert.equal(JSON.parse(readFileSync("node_modules/firebase/package.json", "utf8")).version, versao);
+  for (const arquivo of ["firebase-app-compat.js", "firebase-firestore-compat.js"]) {
+    assert.ok(readFileSync(`${pasta}/${arquivo}`).equals(readFileSync(`node_modules/firebase/${arquivo}`)), arquivo);
   }
 });

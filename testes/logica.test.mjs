@@ -132,6 +132,17 @@ test("todas as 650 ligações possíveis cabem no limite das regras do Firestore
   assert.equal(doc.ligacoes.length, 650);
   assert.equal(doc.confirmadas.length, 26);
   const regras = readFileSync("firestore.rules", "utf8");
-  assert.match(regras, /ligacoes\.size\(\) <= 650/);
-  assert.match(regras, /confirmadas\.size\(\) <= 26/);
+  assert.match(regras, /listaDe\(d\.ligacoes, paresValidos\(\), 650\)/);
+  assert.match(regras, /listaDe\(d\.confirmadas, metasValidas\(\), 26\)/);
+});
+
+test("listas de valores válidos nas regras do Firestore batem com os dados", () => {
+  const regras = readFileSync("firestore.rules", "utf8");
+  const extrair = (funcao) => {
+    const corpo = regras.split(`function ${funcao}()`)[1].split("];")[0];
+    return [...corpo.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  };
+  const pares = L.listarMetas(D).flatMap((m) => L.listarProcessos(D).map((p) => `${m.id}:${p.id}`));
+  assert.deepEqual(extrair("paresValidos"), pares);
+  assert.deepEqual(extrair("metasValidas"), L.listarMetas(D).map((m) => m.id));
 });

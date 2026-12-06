@@ -40,8 +40,8 @@ test("aceita o máximo: 650 ligações e 26 metas", async () => {
 });
 
 test("recusa listas acima do limite", async () => {
-  await assertFails(setDoc(doc(db, "grupos", "a"), grupo({ ligacoes: Array.from({ length: 651 }, () => "M1:P01") })));
-  await assertFails(setDoc(doc(db, "grupos", "b"), grupo({ confirmadas: Array.from({ length: 27 }, () => "M1") })));
+  await assertFails(setDoc(doc(db, "grupos", "a"), grupo({ ligacoes: Array.from({ length: 651 }, (_, i) => "M1:P" + i) })));
+  await assertFails(setDoc(doc(db, "grupos", "b"), grupo({ confirmadas: Array.from({ length: 27 }, (_, i) => "M" + (i + 1)) })));
 });
 
 test("recusa campo a mais, campo faltando e tipos errados", async () => {
@@ -54,6 +54,23 @@ test("recusa campo a mais, campo faltando e tipos errados", async () => {
   await assertFails(setDoc(doc(db, "grupos", "c"), grupo({ nome: 3 })));
   await assertFails(setDoc(doc(db, "grupos", "c"), grupo({ ligacoes: "M1:P01" })));
   await assertFails(setDoc(doc(db, "grupos", "c"), grupo({ confirmadas: { M1: true } })));
+});
+
+test("recusa valores desconhecidos ou repetidos dentro das listas (documento sempre pequeno)", async () => {
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ ligacoes: ["M1:P08", "M1:P08"] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ ligacoes: ["M27:P01"] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ ligacoes: ["x".repeat(1000)] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ ligacoes: [{ a: 1 }] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ ligacoes: [null] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ confirmadas: ["M1", "M1"] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ confirmadas: ["M0"] })));
+  await assertFails(setDoc(doc(db, "grupos", "e"), grupo({ confirmadas: [7] })));
+});
+
+test("o nome gravado não muda na atualização", async () => {
+  const ref = doc(db, "grupos", "grupo-3");
+  await assertSucceeds(setDoc(ref, grupo()));
+  await assertFails(setDoc(ref, grupo({ nome: "Outro nome" })));
 });
 
 test("recusa data de atualização escolhida pelo navegador", async () => {

@@ -15,19 +15,90 @@ service cloud.firestore {
       return id.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && id.size() <= 60;
     }
 
+    // Todas as ligações possíveis (26 metas × 25 processos) e todas as metas. Gerado a partir de js/dados.js;
+    // testes/logica.test.mjs confere que as listas batem com os dados.
+    function paresValidos() {
+      return [
+        'M1:P01', 'M1:P02', 'M1:P03', 'M1:P04', 'M1:P05', 'M1:P06', 'M1:P07', 'M1:P08', 'M1:P09', 'M1:P10', 'M1:P11', 'M1:P12', 'M1:P13',
+        'M1:P14', 'M1:P15', 'M1:P16', 'M1:P17', 'M1:P18', 'M1:P19', 'M1:P20', 'M1:P21', 'M1:P22', 'M1:P23', 'M1:P24', 'M1:P25', 'M2:P01',
+        'M2:P02', 'M2:P03', 'M2:P04', 'M2:P05', 'M2:P06', 'M2:P07', 'M2:P08', 'M2:P09', 'M2:P10', 'M2:P11', 'M2:P12', 'M2:P13', 'M2:P14',
+        'M2:P15', 'M2:P16', 'M2:P17', 'M2:P18', 'M2:P19', 'M2:P20', 'M2:P21', 'M2:P22', 'M2:P23', 'M2:P24', 'M2:P25', 'M3:P01', 'M3:P02',
+        'M3:P03', 'M3:P04', 'M3:P05', 'M3:P06', 'M3:P07', 'M3:P08', 'M3:P09', 'M3:P10', 'M3:P11', 'M3:P12', 'M3:P13', 'M3:P14', 'M3:P15',
+        'M3:P16', 'M3:P17', 'M3:P18', 'M3:P19', 'M3:P20', 'M3:P21', 'M3:P22', 'M3:P23', 'M3:P24', 'M3:P25', 'M4:P01', 'M4:P02', 'M4:P03',
+        'M4:P04', 'M4:P05', 'M4:P06', 'M4:P07', 'M4:P08', 'M4:P09', 'M4:P10', 'M4:P11', 'M4:P12', 'M4:P13', 'M4:P14', 'M4:P15', 'M4:P16',
+        'M4:P17', 'M4:P18', 'M4:P19', 'M4:P20', 'M4:P21', 'M4:P22', 'M4:P23', 'M4:P24', 'M4:P25', 'M5:P01', 'M5:P02', 'M5:P03', 'M5:P04',
+        'M5:P05', 'M5:P06', 'M5:P07', 'M5:P08', 'M5:P09', 'M5:P10', 'M5:P11', 'M5:P12', 'M5:P13', 'M5:P14', 'M5:P15', 'M5:P16', 'M5:P17',
+        'M5:P18', 'M5:P19', 'M5:P20', 'M5:P21', 'M5:P22', 'M5:P23', 'M5:P24', 'M5:P25', 'M6:P01', 'M6:P02', 'M6:P03', 'M6:P04', 'M6:P05',
+        'M6:P06', 'M6:P07', 'M6:P08', 'M6:P09', 'M6:P10', 'M6:P11', 'M6:P12', 'M6:P13', 'M6:P14', 'M6:P15', 'M6:P16', 'M6:P17', 'M6:P18',
+        'M6:P19', 'M6:P20', 'M6:P21', 'M6:P22', 'M6:P23', 'M6:P24', 'M6:P25', 'M7:P01', 'M7:P02', 'M7:P03', 'M7:P04', 'M7:P05', 'M7:P06',
+        'M7:P07', 'M7:P08', 'M7:P09', 'M7:P10', 'M7:P11', 'M7:P12', 'M7:P13', 'M7:P14', 'M7:P15', 'M7:P16', 'M7:P17', 'M7:P18', 'M7:P19',
+        'M7:P20', 'M7:P21', 'M7:P22', 'M7:P23', 'M7:P24', 'M7:P25', 'M8:P01', 'M8:P02', 'M8:P03', 'M8:P04', 'M8:P05', 'M8:P06', 'M8:P07',
+        'M8:P08', 'M8:P09', 'M8:P10', 'M8:P11', 'M8:P12', 'M8:P13', 'M8:P14', 'M8:P15', 'M8:P16', 'M8:P17', 'M8:P18', 'M8:P19', 'M8:P20',
+        'M8:P21', 'M8:P22', 'M8:P23', 'M8:P24', 'M8:P25', 'M9:P01', 'M9:P02', 'M9:P03', 'M9:P04', 'M9:P05', 'M9:P06', 'M9:P07', 'M9:P08',
+        'M9:P09', 'M9:P10', 'M9:P11', 'M9:P12', 'M9:P13', 'M9:P14', 'M9:P15', 'M9:P16', 'M9:P17', 'M9:P18', 'M9:P19', 'M9:P20', 'M9:P21',
+        'M9:P22', 'M9:P23', 'M9:P24', 'M9:P25', 'M10:P01', 'M10:P02', 'M10:P03', 'M10:P04', 'M10:P05', 'M10:P06', 'M10:P07', 'M10:P08', 'M10:P09',
+        'M10:P10', 'M10:P11', 'M10:P12', 'M10:P13', 'M10:P14', 'M10:P15', 'M10:P16', 'M10:P17', 'M10:P18', 'M10:P19', 'M10:P20', 'M10:P21', 'M10:P22',
+        'M10:P23', 'M10:P24', 'M10:P25', 'M11:P01', 'M11:P02', 'M11:P03', 'M11:P04', 'M11:P05', 'M11:P06', 'M11:P07', 'M11:P08', 'M11:P09', 'M11:P10',
+        'M11:P11', 'M11:P12', 'M11:P13', 'M11:P14', 'M11:P15', 'M11:P16', 'M11:P17', 'M11:P18', 'M11:P19', 'M11:P20', 'M11:P21', 'M11:P22', 'M11:P23',
+        'M11:P24', 'M11:P25', 'M12:P01', 'M12:P02', 'M12:P03', 'M12:P04', 'M12:P05', 'M12:P06', 'M12:P07', 'M12:P08', 'M12:P09', 'M12:P10', 'M12:P11',
+        'M12:P12', 'M12:P13', 'M12:P14', 'M12:P15', 'M12:P16', 'M12:P17', 'M12:P18', 'M12:P19', 'M12:P20', 'M12:P21', 'M12:P22', 'M12:P23', 'M12:P24',
+        'M12:P25', 'M13:P01', 'M13:P02', 'M13:P03', 'M13:P04', 'M13:P05', 'M13:P06', 'M13:P07', 'M13:P08', 'M13:P09', 'M13:P10', 'M13:P11', 'M13:P12',
+        'M13:P13', 'M13:P14', 'M13:P15', 'M13:P16', 'M13:P17', 'M13:P18', 'M13:P19', 'M13:P20', 'M13:P21', 'M13:P22', 'M13:P23', 'M13:P24', 'M13:P25',
+        'M14:P01', 'M14:P02', 'M14:P03', 'M14:P04', 'M14:P05', 'M14:P06', 'M14:P07', 'M14:P08', 'M14:P09', 'M14:P10', 'M14:P11', 'M14:P12', 'M14:P13',
+        'M14:P14', 'M14:P15', 'M14:P16', 'M14:P17', 'M14:P18', 'M14:P19', 'M14:P20', 'M14:P21', 'M14:P22', 'M14:P23', 'M14:P24', 'M14:P25', 'M15:P01',
+        'M15:P02', 'M15:P03', 'M15:P04', 'M15:P05', 'M15:P06', 'M15:P07', 'M15:P08', 'M15:P09', 'M15:P10', 'M15:P11', 'M15:P12', 'M15:P13', 'M15:P14',
+        'M15:P15', 'M15:P16', 'M15:P17', 'M15:P18', 'M15:P19', 'M15:P20', 'M15:P21', 'M15:P22', 'M15:P23', 'M15:P24', 'M15:P25', 'M16:P01', 'M16:P02',
+        'M16:P03', 'M16:P04', 'M16:P05', 'M16:P06', 'M16:P07', 'M16:P08', 'M16:P09', 'M16:P10', 'M16:P11', 'M16:P12', 'M16:P13', 'M16:P14', 'M16:P15',
+        'M16:P16', 'M16:P17', 'M16:P18', 'M16:P19', 'M16:P20', 'M16:P21', 'M16:P22', 'M16:P23', 'M16:P24', 'M16:P25', 'M17:P01', 'M17:P02', 'M17:P03',
+        'M17:P04', 'M17:P05', 'M17:P06', 'M17:P07', 'M17:P08', 'M17:P09', 'M17:P10', 'M17:P11', 'M17:P12', 'M17:P13', 'M17:P14', 'M17:P15', 'M17:P16',
+        'M17:P17', 'M17:P18', 'M17:P19', 'M17:P20', 'M17:P21', 'M17:P22', 'M17:P23', 'M17:P24', 'M17:P25', 'M18:P01', 'M18:P02', 'M18:P03', 'M18:P04',
+        'M18:P05', 'M18:P06', 'M18:P07', 'M18:P08', 'M18:P09', 'M18:P10', 'M18:P11', 'M18:P12', 'M18:P13', 'M18:P14', 'M18:P15', 'M18:P16', 'M18:P17',
+        'M18:P18', 'M18:P19', 'M18:P20', 'M18:P21', 'M18:P22', 'M18:P23', 'M18:P24', 'M18:P25', 'M19:P01', 'M19:P02', 'M19:P03', 'M19:P04', 'M19:P05',
+        'M19:P06', 'M19:P07', 'M19:P08', 'M19:P09', 'M19:P10', 'M19:P11', 'M19:P12', 'M19:P13', 'M19:P14', 'M19:P15', 'M19:P16', 'M19:P17', 'M19:P18',
+        'M19:P19', 'M19:P20', 'M19:P21', 'M19:P22', 'M19:P23', 'M19:P24', 'M19:P25', 'M20:P01', 'M20:P02', 'M20:P03', 'M20:P04', 'M20:P05', 'M20:P06',
+        'M20:P07', 'M20:P08', 'M20:P09', 'M20:P10', 'M20:P11', 'M20:P12', 'M20:P13', 'M20:P14', 'M20:P15', 'M20:P16', 'M20:P17', 'M20:P18', 'M20:P19',
+        'M20:P20', 'M20:P21', 'M20:P22', 'M20:P23', 'M20:P24', 'M20:P25', 'M21:P01', 'M21:P02', 'M21:P03', 'M21:P04', 'M21:P05', 'M21:P06', 'M21:P07',
+        'M21:P08', 'M21:P09', 'M21:P10', 'M21:P11', 'M21:P12', 'M21:P13', 'M21:P14', 'M21:P15', 'M21:P16', 'M21:P17', 'M21:P18', 'M21:P19', 'M21:P20',
+        'M21:P21', 'M21:P22', 'M21:P23', 'M21:P24', 'M21:P25', 'M22:P01', 'M22:P02', 'M22:P03', 'M22:P04', 'M22:P05', 'M22:P06', 'M22:P07', 'M22:P08',
+        'M22:P09', 'M22:P10', 'M22:P11', 'M22:P12', 'M22:P13', 'M22:P14', 'M22:P15', 'M22:P16', 'M22:P17', 'M22:P18', 'M22:P19', 'M22:P20', 'M22:P21',
+        'M22:P22', 'M22:P23', 'M22:P24', 'M22:P25', 'M23:P01', 'M23:P02', 'M23:P03', 'M23:P04', 'M23:P05', 'M23:P06', 'M23:P07', 'M23:P08', 'M23:P09',
+        'M23:P10', 'M23:P11', 'M23:P12', 'M23:P13', 'M23:P14', 'M23:P15', 'M23:P16', 'M23:P17', 'M23:P18', 'M23:P19', 'M23:P20', 'M23:P21', 'M23:P22',
+        'M23:P23', 'M23:P24', 'M23:P25', 'M24:P01', 'M24:P02', 'M24:P03', 'M24:P04', 'M24:P05', 'M24:P06', 'M24:P07', 'M24:P08', 'M24:P09', 'M24:P10',
+        'M24:P11', 'M24:P12', 'M24:P13', 'M24:P14', 'M24:P15', 'M24:P16', 'M24:P17', 'M24:P18', 'M24:P19', 'M24:P20', 'M24:P21', 'M24:P22', 'M24:P23',
+        'M24:P24', 'M24:P25', 'M25:P01', 'M25:P02', 'M25:P03', 'M25:P04', 'M25:P05', 'M25:P06', 'M25:P07', 'M25:P08', 'M25:P09', 'M25:P10', 'M25:P11',
+        'M25:P12', 'M25:P13', 'M25:P14', 'M25:P15', 'M25:P16', 'M25:P17', 'M25:P18', 'M25:P19', 'M25:P20', 'M25:P21', 'M25:P22', 'M25:P23', 'M25:P24',
+        'M25:P25', 'M26:P01', 'M26:P02', 'M26:P03', 'M26:P04', 'M26:P05', 'M26:P06', 'M26:P07', 'M26:P08', 'M26:P09', 'M26:P10', 'M26:P11', 'M26:P12',
+        'M26:P13', 'M26:P14', 'M26:P15', 'M26:P16', 'M26:P17', 'M26:P18', 'M26:P19', 'M26:P20', 'M26:P21', 'M26:P22', 'M26:P23', 'M26:P24', 'M26:P25'
+      ];
+    }
+    function metasValidas() {
+      return [
+        'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12', 'M13',
+        'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24', 'M25', 'M26'
+      ];
+    }
+
+    // Só valores conhecidos, sem repetição: o documento fica sempre pequeno (no máximo cerca de 8 KB).
+    function listaDe(l, validos, max) {
+      return l is list && l.size() <= max && l.hasOnly(validos) && l.toSet().size() == l.size();
+    }
+
     function grupoValido(d) {
       return d.keys().hasOnly(['nome', 'ligacoes', 'confirmadas', 'versaoDados', 'atualizadoEm'])
         && d.keys().hasAll(['nome', 'ligacoes', 'confirmadas', 'versaoDados', 'atualizadoEm'])
         && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 60
-        && d.ligacoes is list && d.ligacoes.size() <= 650
-        && d.confirmadas is list && d.confirmadas.size() <= 26
+        && listaDe(d.ligacoes, paresValidos(), 650)
+        && listaDe(d.confirmadas, metasValidas(), 26)
         && d.versaoDados == 1
         && d.atualizadoEm == request.time;
     }
 
     match /grupos/{grupoId} {
       allow get: if idValido(grupoId);
-      allow create, update: if idValido(grupoId) && grupoValido(request.resource.data);
+      allow create: if idValido(grupoId) && grupoValido(request.resource.data);
+      // O nome gravado na criação não muda (o grupo pode digitar "grupo 3" e continuar como "Grupo 3").
+      allow update: if idValido(grupoId) && grupoValido(request.resource.data)
+        && request.resource.data.nome == resource.data.nome;
       allow list, delete: if false;
     }
 

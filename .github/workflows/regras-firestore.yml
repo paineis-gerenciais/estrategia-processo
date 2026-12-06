@@ -19,10 +19,14 @@ concurrency:
   group: regras
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   regras:
     # Só roda depois de configurado o projeto Firebase (IMPLANTACAO.md, passo 3).
-    if: vars.FIREBASE_PROJECT_ID != ''
+    # Só da main (o disparo manual por outro branch não publica regras sem merge).
+    if: vars.FIREBASE_PROJECT_ID != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

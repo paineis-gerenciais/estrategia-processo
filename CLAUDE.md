@@ -43,7 +43,7 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 - Coleção `grupos`, um documento por grupo, id = nome sem acento, minúsculo, com hífens (`js/logica.js`, `idGrupo`).
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.
-  As regras impedem listar grupos, apagar, campos extras e listas acima do limite.
+  As regras impedem listar grupos, apagar, trocar o nome, campos extras e valores desconhecidos ou repetidos nas listas (documento de no máximo ~8 KB).
 - Permissões de verdade ficam em `firestore.rules` (esconder na tela não protege).
 - Texto do usuário sempre por `textContent` (nunca `innerHTML`).
 - O SDK do Firebase é servido de `vendor/` (sem CDN). Mesma versão das devDependencies.
