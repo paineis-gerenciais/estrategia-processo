@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, limit, serverTimestamp, Timestamp } from "firebase/firestore";
 
 let amb, db;
 
@@ -88,7 +88,9 @@ test("a tela do facilitador lista e apaga grupos (risco aceito na issue #4)", as
   await amb.withSecurityRulesDisabled(async (c) => {
     await setDoc(doc(c.firestore(), "grupos", "grupo-1"), { nome: "Grupo 1", ligacoes: [], confirmadas: [], versaoDados: 1, atualizadoEm: Timestamp.now() });
   });
-  await assertSucceeds(getDocs(collection(db, "grupos")));
+  await assertSucceeds(getDocs(query(collection(db, "grupos"), limit(200))));
+  await assertFails(getDocs(collection(db, "grupos")));
+  await assertFails(getDocs(query(collection(db, "grupos"), limit(201))));
   await assertSucceeds(deleteDoc(doc(db, "grupos", "grupo-1")));
   await assertFails(deleteDoc(doc(db, "grupos", "Grupo 1")));
 });
@@ -100,7 +102,8 @@ test("trava: cria, renova, lê, lista e apaga no formato exato", async () => {
   await assertSucceeds(setDoc(ref, { sessao: SESSAO, renovadaEm: serverTimestamp() }));
   await assertSucceeds(setDoc(ref, { sessao: "z".repeat(20), renovadaEm: serverTimestamp() }));
   await assertSucceeds(getDoc(ref));
-  await assertSucceeds(getDocs(collection(db, "travas")));
+  await assertSucceeds(getDocs(query(collection(db, "travas"), limit(200))));
+  await assertFails(getDocs(collection(db, "travas")));
   await assertSucceeds(deleteDoc(ref));
 });
 

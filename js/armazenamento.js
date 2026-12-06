@@ -108,8 +108,11 @@
       });
   }
 
-  // Grava o grupo se esta sessão tem a trava (ou se não há trava). Devolve { ok, onde, travado?, aviso? }.
-  function salvar(id, doc, sessao) {
+  var LIMITE_LISTA = 200; // a tela do facilitador lê no máximo isso (as regras conferem)
+
+  // Grava o grupo se esta sessão tem a trava (ou se não há trava). Devolve { ok, onde, travado?, apagado?, aviso? }.
+  // jaExistia: o grupo já foi visto no banco; se sumiu, foi apagado pelo facilitador e não é recriado.
+  function salvar(id, doc, sessao, jaExistia) {
     var localOk = gravarLocal(id, Object.assign({}, doc, { atualizadoEmMs: Date.now() }));
     if (modo !== "firestore") {
       return Promise.resolve(localOk ? { ok: true, onde: "local" } : { ok: false, onde: "local", aviso: "Não foi possível salvar neste navegador." });
@@ -119,7 +122,9 @@
         var refGrupo = db.collection(colecao()).doc(id);
         var refTrava = db.collection(COLECAO_TRAVAS).doc(id);
         return db.runTransaction(function (t) {
-          return t.get(refTrava).then(function (tr) {
+          return Promise.all([t.get(refTrava), t.get(refGrupo)]).then(function (lido) {
+            var tr = lido[0];
+            if (jaExistia && !lido[1].exists) return { ok: false, onde: "local", apagado: true };
             if (tr.exists && tr.data().sessao !== sessao) return { ok: false, onde: "local", travado: true };
             t.set(refGrupo, Object.assign({}, doc, { atualizadoEm: agoraServidor() }));
             t.set(refTrava, { sessao: sessao, renovadaEm: agoraServidor() });
@@ -220,7 +225,7 @@
   function listar() {
     if (modo !== "firestore") return Promise.resolve(listarLocal());
     return banco().then(function (db) {
-      return Promise.all([db.collection(colecao()).get(), db.collection(COLECAO_TRAVAS).get()]);
+      return Promise.all([db.collection(colecao()).limit(LIMITE_LISTA).get(), db.collection(COLECAO_TRAVAS).limit(LIMITE_LISTA).get()]);
     }).then(function (r) {
       var travas = {};
       r[1].forEach(function (d) { travas[d.id] = { sessao: d.data().sessao, renovadaEmMs: ms(d.data().renovadaEm) }; });
@@ -253,6 +258,7 @@
     observarTrava: observarTrava,
     listar: listar,
     apagar: apagar,
-    apagarLocal: apagarLocal
+    apagarLocal: apagarLocal,
+    LIMITE_LISTA: LIMITE_LISTA
   };
 })(window);

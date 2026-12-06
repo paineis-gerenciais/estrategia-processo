@@ -201,8 +201,9 @@
   function salvar() {
     var id = s.grupoId;
     avisar("Salvando…");
-    A.salvar(id, L.serializar(D, s.estado), SESSAO).then(function (r) {
+    A.salvar(id, L.serializar(D, s.estado), SESSAO, s.vistoNoBanco).then(function (r) {
       if (s.grupoId !== id) return;
+      if (r.apagado) { grupoApagado(); return; }
       if (r.travado) { perderEdicao(); return; }
       if (r.onde === "banco") s.vistoNoBanco = true;
       avisar(r.aviso || (r.onde === "banco" ? "Salvo" : "Salvo neste navegador"), r.aviso ? "erro" : "ok");
@@ -427,7 +428,8 @@
       itens.forEach(function (i) { f.docs[i.id] = i.doc; });
       trocar("lista-grupos", T.listaGrupos(f.grupos, { abrir: function (id) { verGrupo(id, 4); }, resultados: function (id) { verGrupo(id, 5); }, apagar: pedirApagar }));
       var emUso = f.grupos.filter(function (g) { return g.emUso; }).length;
-      status.textContent = (typeof mensagem === "string" ? mensagem + " " : "") + f.grupos.length + (f.grupos.length === 1 ? " grupo" : " grupos") + (emUso ? " · " + emUso + " em uso agora" : "") + " · atualizado às " + T.dataHora(agora).slice(6);
+      var cheio = A.modo() === "firestore" && itens.length >= A.LIMITE_LISTA ? " (mostrando só os " + A.LIMITE_LISTA + " primeiros)" : "";
+      status.textContent = (typeof mensagem === "string" ? mensagem + " " : "") + f.grupos.length + (f.grupos.length === 1 ? " grupo" : " grupos") + cheio + (emUso ? " · " + emUso + " em uso agora" : "") + " · atualizado às " + T.dataHora(agora).slice(6);
     }, function () {
       status.className = "salvamento erro";
       status.textContent = "Não foi possível ler os grupos. Confira a internet e clique em Atualizar.";

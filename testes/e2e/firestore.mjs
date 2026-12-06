@@ -160,6 +160,8 @@ try {
   assert.equal(await lerBanco("travas", "grupo-acao-7"), undefined);
   await a.waitForFunction(() => /apagado pelo facilitador/.test(document.getElementById("salvamento").textContent), null, { timeout: 10000 });
   assert.ok(await a.locator('section[data-etapa="1"]').isVisible());
+  await a.waitForTimeout(2500); // nenhuma gravação ou renovação atrasada recria o grupo
+  assert.equal(await lerBanco("grupos", "grupo-acao-7"), undefined);
   ok("facilitador apagou de vez (grupo e trava); quem estava no grupo foi avisado");
 
   assert.deepEqual(erros, []);

@@ -103,7 +103,7 @@ service cloud.firestore {
       allow update: if idValido(grupoId) && grupoValido(request.resource.data)
         && request.resource.data.nome == resource.data.nome;
       // Tela do facilitador (risco aceito na issue #4).
-      allow list: if true;
+      allow list: if request.query.limit <= 200;
       allow delete: if idValido(grupoId);
     }
 
@@ -115,7 +115,8 @@ service cloud.firestore {
     }
 
     match /travas/{grupoId} {
-      allow get, list: if true;
+      allow get: if true;
+      allow list: if request.query.limit <= 200;
       allow create, update: if idValido(grupoId) && travaValida(request.resource.data);
       allow delete: if idValido(grupoId);
     }
