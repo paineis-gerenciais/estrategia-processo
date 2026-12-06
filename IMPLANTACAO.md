@@ -46,6 +46,8 @@ Alternativa rápida, só para a primeira vez: **Firestore Database › Regras**,
 - Peça nomes como "Grupo 1", sem nomes de pessoas (a tela também avisa).
 - Acompanhe pela tela do **Facilitador** (botão no alto): progresso de cada grupo, quem está em uso agora, telas e resultados de cada um.
 - Um grupo aberto em dois computadores: só o primeiro edita; o outro vê em tempo real e assume sozinho se o primeiro sair (ou ficar 1 minuto sem internet).
+  Se quem edita deixar a aba do painel escondida por mais de 5 minutos, o outro computador também assume.
+- Ao terminar, peça que fechem a aba do painel: abas esquecidas abertas e visíveis continuam gastando a cota gratuita do Firebase.
 - Para recomeçar um grupo do zero, apague-o na tela do Facilitador (digitando o nome) ou use outro nome.
 - **Cópia de segurança:** como a tela do Facilitador não tem senha, qualquer pessoa com o link pode apagar grupos. Antes e durante a atividade, clique em **Exportar JSON** de tempos em tempos e guarde o arquivo.
   Para restaurar: **Facilitador › Importar JSON**, escolha o arquivo, confira a lista (novos, substituídos, em uso que ficam de fora) e **Importar**.

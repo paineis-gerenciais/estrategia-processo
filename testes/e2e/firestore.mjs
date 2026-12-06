@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const PROJETO = "demo-estrategia-processo";
 const EMULADOR = process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080";
-const CONFIG = `window.EP_CONFIG = { firebase: { apiKey: "demo", projectId: "${PROJETO}", appId: "1:0:web:demo" }, colecao: "grupos", emulador: "${EMULADOR}", travaSegundos: 4, renovarSegundos: 1 };`;
+const CONFIG = `window.EP_CONFIG = { firebase: { apiKey: "demo", projectId: "${PROJETO}", appId: "1:0:web:demo" }, colecao: "grupos", emulador: "${EMULADOR}", travaSegundos: 4, renovarSegundos: 1, pararOcultoSegundos: 2 };`;
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
 
 const servidor = createServer(async (req, res) => {
@@ -125,6 +125,39 @@ try {
   assert.equal(await soVer(a), false);
   ok(`o segundo fechou a página: o primeiro assumiu depois de ${espera.toFixed(1)} s (validade de 4 s)`);
 
+  // 6b. Aba escondida há muito tempo para de renovar; ao voltar, renova e continua editando.
+  const esconder = (pg, oculta) => pg.evaluate((o) => {
+    Object.defineProperty(document, "hidden", { value: o, configurable: true });
+    Object.defineProperty(document, "visibilityState", { value: o ? "hidden" : "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, oculta);
+  const renovadaEm = async () => (await lerBanco("travas", "grupo-acao-7")).renovadaEm.toMillis();
+  await esconder(a, true);
+  await a.waitForTimeout(3000); // passa dos 2 s de aba escondida
+  const parada = await renovadaEm();
+  await a.waitForTimeout(2000);
+  assert.equal(await renovadaEm(), parada, "a aba escondida continuou renovando");
+  await esconder(a, false);
+  await a.waitForTimeout(1500);
+  assert.ok(await renovadaEm() > parada, "não renovou ao voltar");
+  assert.equal(await soVer(a), false);
+  ok("aba escondida há mais de 2 s parou de renovar; ao voltar, renovou e seguiu editando");
+
+  // 6c. Escondida, outro computador assume; ao voltar, a aba fica só vendo, com aviso.
+  await esconder(a, true);
+  const b2 = await abrir();
+  await entrar(b2, "Grupo Ação 7");
+  assert.ok(await soVer(b2));
+  await b2.waitForFunction(() => /Agora você pode editar/.test(document.getElementById("salvamento").textContent), null, { timeout: 20000 });
+  await ligar(b2, "M7", ["P06"]);
+  await esconder(a, false);
+  await a.waitForFunction(() => /assumiu a edição/.test(document.getElementById("salvamento").textContent), null, { timeout: 10000 });
+  assert.ok(await soVer(a));
+  await a.waitForFunction(() => /^4 de 26/.test(document.getElementById("progresso-texto").textContent), null, { timeout: 10000 });
+  ok("escondida, outro computador assumiu e gravou; ao voltar, a aba ficou só vendo, já com a gravação dele");
+  await b2.close();
+  await a.waitForFunction(() => /Agora você pode editar/.test(document.getElementById("salvamento").textContent), null, { timeout: 20000 });
+
   // 7. Dois computadores entram ao mesmo tempo num grupo novo: só um edita.
   const c = await abrir(), d = await abrir();
   await c.fill("#nome-grupo", "Grupo Novo"); await d.fill("#nome-grupo", "grupo novo");
@@ -140,15 +173,15 @@ try {
   await f.click("#btn-facilitador");
   await f.waitForSelector('.lista-grupos tr[data-grupo="grupo-acao-7"]');
   const linha = f.locator('.lista-grupos tr[data-grupo="grupo-acao-7"]');
-  assert.match(await linha.textContent(), /3\/26/);
+  assert.match(await linha.textContent(), /4\/26/);
   assert.match(await linha.textContent(), /em uso agora/);
   await foto(f, "5-facilitador-em-uso");
-  ok("facilitador lista o grupo com 3/26 e 'em uso agora'");
+  ok("facilitador lista o grupo com 4/26 e 'em uso agora'");
   await linha.locator('[data-acao="resultados"]').click();
   await f.waitForSelector('section[data-etapa="5"]:not([hidden])');
-  assert.equal(await f.locator("#mapa-destaque .meta.destaque").count(), 24);
+  assert.equal(await f.locator("#mapa-destaque .meta.destaque").count(), 23);
   await ligar(a, "M20", ["P04"]);
-  await f.waitForFunction(() => document.querySelectorAll("#mapa-destaque .meta.destaque").length === 23, null, { timeout: 10000 });
+  await f.waitForFunction(() => document.querySelectorAll("#mapa-destaque .meta.destaque").length === 22, null, { timeout: 10000 });
   ok("facilitador vê os resultados do grupo, atualizados em tempo real");
   await f.click("#btn-voltar-facilitador");
   await f.waitForSelector('.lista-grupos tr[data-grupo="grupo-acao-7"]');
@@ -156,7 +189,7 @@ try {
   const copia = await baixado.path();
   const arq = JSON.parse(await readFile(copia, "utf8"));
   assert.deepEqual(arq.grupos.map((g) => g.id), ["grupo-acao-7"]);
-  assert.deepEqual(arq.grupos[0].ligacoes, ["M3:P09", "M3:P12", "M5:P02", "M20:P04"]);
+  assert.deepEqual(arq.grupos[0].ligacoes, ["M3:P09", "M3:P12", "M5:P02", "M7:P06", "M20:P04"]);
   await f.setInputFiles("#arquivo-importar", copia);
   await f.waitForSelector("#dlg-importar[open]");
   assert.match(await f.locator("#dlg-importar-lista").textContent(), /fica de fora: em uso agora/);
@@ -184,7 +217,7 @@ try {
   const volta = await lerBanco("grupos", "grupo-acao-7");
   assert.equal(volta.nome, "Grupo Ação 7");
   assert.deepEqual(volta.ligacoes, arq.grupos[0].ligacoes);
-  assert.deepEqual(volta.confirmadas, ["M3", "M5", "M14", "M20"]);
+  assert.deepEqual(volta.confirmadas, ["M3", "M5", "M7", "M14", "M20"]);
   ok("importar a cópia devolveu o grupo apagado ao banco, igual");
 
   // Importar por cima de um grupo existente com o nome digitado diferente: mantém o nome do banco (regras).
