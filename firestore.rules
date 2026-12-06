@@ -1,12 +1,15 @@
 rules_version = '2';
 
 // Regras do Firestore do painel "Da estratégia ao processo" (sem login).
-// Risco aceito pelo Daniel em 2026-12-06 (issue #1): quem tem o link e sabe o nome de um grupo
-// pode ver e alterar as respostas dele. Estas regras limitam o resto:
-//  - só existe a coleção "grupos", um documento por grupo, com id derivado do nome;
-//  - ler um grupo exige saber o id (não dá para listar todos os grupos);
-//  - gravar exige o formato exato (versaoDados 1) e tamanhos máximos; ninguém apaga pelo app.
-// Formato: { nome, ligacoes: ["M1:P01", ...], confirmadas: ["M1", ...], versaoDados: 1, atualizadoEm }.
+// Riscos aceitos pelo Daniel em 2026-12-06:
+//  - issue #1: quem tem o link e sabe o nome de um grupo pode ver e alterar as respostas dele;
+//  - issue #4 (v1.1.0): a tela do facilitador, sem senha, lista todos os grupos e apaga grupos;
+//    a trava de edição ("só um computador edita cada grupo") vale só na tela, não aqui.
+// Estas regras limitam o resto:
+//  - só existem as coleções "grupos" (um documento por grupo, id derivado do nome) e "travas" (quem edita agora);
+//  - gravar exige o formato exato e tamanhos máximos; datas sempre do servidor.
+// Formato do grupo: { nome, ligacoes: ["M1:P01", ...], confirmadas: ["M1", ...], versaoDados: 1, atualizadoEm }.
+// Formato da trava: { sessao: 20 letras/números, renovadaEm }.
 // Publicação: workflow .github/workflows/regras-firestore.yml (merge na main).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -99,7 +102,22 @@ service cloud.firestore {
       // O nome gravado na criação não muda (o grupo pode digitar "grupo 3" e continuar como "Grupo 3").
       allow update: if idValido(grupoId) && grupoValido(request.resource.data)
         && request.resource.data.nome == resource.data.nome;
-      allow list, delete: if false;
+      // Tela do facilitador (risco aceito na issue #4).
+      allow list: if true;
+      allow delete: if idValido(grupoId);
+    }
+
+    // Trava de edição: quem está editando cada grupo agora. Só na tela (risco aceito na issue #4).
+    function travaValida(d) {
+      return d.keys().hasOnly(['sessao', 'renovadaEm']) && d.keys().hasAll(['sessao', 'renovadaEm'])
+        && d.sessao is string && d.sessao.matches('^[a-z0-9]{20}$')
+        && d.renovadaEm == request.time;
+    }
+
+    match /travas/{grupoId} {
+      allow get, list: if true;
+      allow create, update: if idValido(grupoId) && travaValida(request.resource.data);
+      allow delete: if idValido(grupoId);
     }
 
     match /{documento=**} {

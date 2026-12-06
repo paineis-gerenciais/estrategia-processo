@@ -94,7 +94,10 @@ async function jornada(nome, contexto) {
     await pagina.click("#btn-confirmar");
     await pagina.waitForFunction(() => !document.getElementById("dlg-ligar").open);
     assert.match(await pagina.locator("#progresso-texto").textContent(), /^1 de 26/);
-    assert.match(await pagina.locator('#mapa-ligar [data-meta="M1"]').textContent(), /2 processos/);
+    const m1 = pagina.locator('#mapa-ligar [data-meta="M1"]');
+    assert.equal(await m1.getAttribute("data-marca"), "✓✓");
+    assert.match(await m1.textContent(), /✓✓$/);
+    assert.doesNotMatch(await m1.textContent(), /processo|a fazer/);
     await pagina.waitForFunction(() => /Salvo/.test(document.getElementById("salvamento").textContent));
   });
 
@@ -103,7 +106,7 @@ async function jornada(nome, contexto) {
     assert.equal(await pagina.locator('#cadeia-selecionar [aria-pressed="true"]').count(), 2);
     await pagina.click('#cadeia-selecionar [data-processo="P08"]');
     await pagina.click("#btn-cancelar");
-    assert.match(await pagina.locator('#mapa-ligar [data-meta="M1"]').textContent(), /2 processos/);
+    assert.equal(await pagina.locator('#mapa-ligar [data-meta="M1"]').getAttribute("data-marca"), "✓✓");
   });
 
   await passo("mais metas: M2 (P01, P02), M5 (P02), M14 sem processo", async () => {
@@ -113,15 +116,18 @@ async function jornada(nome, contexto) {
       await pagina.click("#btn-confirmar");
     }
     assert.match(await pagina.locator("#progresso-texto").textContent(), /^4 de 26/);
-    assert.match(await pagina.locator('#mapa-ligar [data-meta="M14"]').textContent(), /sem processo/);
+    assert.equal(await pagina.locator('#mapa-ligar [data-meta="M14"]').getAttribute("data-marca"), "✓");
+    assert.match(await pagina.locator('#mapa-ligar [data-meta="M14"]').textContent(), /✓$/);
+    assert.equal(await pagina.locator('#mapa-ligar [data-meta="M2"]').getAttribute("data-marca"), "✓✓");
+    assert.equal(await pagina.locator('#mapa-ligar [data-meta="M3"]').getAttribute("data-marca"), "");
+    assert.equal(await pagina.locator('#mapa-ligar [data-meta="M3"] .meta-marca').count(), 0);
+    assert.equal(await pagina.locator("#mapa-ligar").getByText("a fazer").count(), 0);
   });
   await foto("4-ligar-mapa");
 
-  await passo("ver resultados com pendentes avisa; seguir assim mesmo", async () => {
+  await passo("ver resultados vai direto à etapa 5, sem tela de confirmação", async () => {
     await pagina.click("#btn-avancar");
-    await pagina.waitForSelector("#dlg-pendentes[open]");
-    assert.match(await pagina.locator("#dlg-pendentes-texto").textContent(), /Faltam 22 de 26/);
-    await pagina.click("#btn-ver-assim");
+    assert.equal(await pagina.locator("dialog[open]").count(), 0);
   });
 
   await passo("etapa 5: 23 metas sem processo em destaque", async () => {
@@ -163,6 +169,67 @@ async function jornada(nome, contexto) {
     await pagina.click("#btn-comecar");
     await pagina.waitForSelector('section[data-etapa="4"]:not([hidden])');
     assert.match(await pagina.locator("#progresso-texto").textContent(), /^4 de 26/);
+  });
+
+  await passo("facilitador: lista o grupo com progresso, ligações e situação", async () => {
+    await pagina.click("#btn-facilitador");
+    await pagina.waitForSelector("#tela-facilitador:not([hidden]) .lista-grupos");
+    assert.equal(await pagina.locator("#btn-trocar").isVisible(), false);
+    const linha = pagina.locator('.lista-grupos tr[data-grupo="grupo-b-teste-b"]');
+    assert.equal(await linha.locator(".grupo-nome").textContent(), "Grupo <b>Teste</b>");
+    assert.match(await linha.textContent(), /4\/26/);
+    assert.match(await linha.locator('[data-rotulo="Ligações"]').textContent(), /^5$/);
+    assert.match(await linha.textContent(), /livre/);
+    assert.match(await pagina.locator("#facilitador-status").textContent(), /1 grupo/);
+  });
+  await foto("8-facilitador");
+
+  await passo("facilitador: resultados do grupo só para ver", async () => {
+    await pagina.click('.lista-grupos [data-acao="resultados"]');
+    await pagina.waitForSelector('section[data-etapa="5"]:not([hidden])');
+    assert.equal(await pagina.locator("#mapa-destaque .meta.destaque").count(), 23);
+    assert.ok(await pagina.locator("#aviso-leitura.facilitador").isVisible());
+    assert.match(await pagina.locator("#grupo-atual").textContent(), /só ver/);
+    await pagina.click('.etapa >> text="Ligações"');
+    assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
+  });
+
+  await passo("facilitador: telas do grupo sem poder alterar", async () => {
+    await pagina.click("#btn-voltar-facilitador");
+    await pagina.click('.lista-grupos [data-acao="abrir"]');
+    await pagina.waitForSelector('section[data-etapa="4"]:not([hidden])');
+    await pagina.click('#mapa-ligar [data-meta="M1"]');
+    await pagina.waitForSelector("#dlg-ligar[open]");
+    assert.equal(await pagina.locator('#cadeia-selecionar [aria-pressed="true"]').count(), 2);
+    assert.equal(await pagina.locator("#cadeia-selecionar .processo-botao:disabled").count(), 25);
+    assert.equal(await pagina.locator("#btn-confirmar").isVisible(), false);
+    assert.equal(await pagina.locator("#btn-cancelar").textContent(), "Fechar");
+  });
+  await foto("9-facilitador-so-ver");
+
+  await passo("facilitador: apagar exige digitar o nome e apaga de vez", async () => {
+    await pagina.click("#btn-cancelar");
+    await pagina.click("#btn-voltar-facilitador");
+    await pagina.click('.lista-grupos [data-acao="apagar"]');
+    await pagina.waitForSelector("#dlg-apagar[open]");
+    assert.ok(await pagina.locator("#btn-apagar-confirmar").isDisabled());
+    await pagina.fill("#confirmar-nome", "outro grupo");
+    assert.ok(await pagina.locator("#btn-apagar-confirmar").isDisabled());
+    await pagina.fill("#confirmar-nome", "grupo b teste b");
+    assert.ok(await pagina.locator("#btn-apagar-confirmar").isEnabled());
+    await foto("10-apagar");
+    await pagina.click("#btn-apagar-confirmar");
+    await pagina.waitForFunction(() => !document.getElementById("dlg-apagar").open);
+    await pagina.waitForSelector(".lista-vazia");
+    assert.match(await pagina.locator("#facilitador-status").textContent(), /apagado/);
+  });
+
+  await passo("depois de apagado, o mesmo nome começa do zero", async () => {
+    await pagina.click("#btn-sair-facilitador");
+    await pagina.fill("#nome-grupo", "Grupo <b>Teste</b>");
+    await pagina.click("#btn-comecar");
+    await pagina.waitForSelector('section[data-etapa="2"]:not([hidden])');
+    assert.equal(await pagina.locator("#aviso-leitura").isVisible(), false);
   });
 
   await passo("sem erros no console", async () => { assert.deepEqual(erros, []); });

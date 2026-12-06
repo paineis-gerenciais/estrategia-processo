@@ -146,3 +146,30 @@ test("listas de valores válidos nas regras do Firestore batem com os dados", ()
   assert.deepEqual(extrair("paresValidos"), pares);
   assert.deepEqual(extrair("metasValidas"), L.listarMetas(D).map((m) => m.id));
 });
+
+test("marca da meta: nada, ✓ (sem processo) e ✓✓ (com processo)", () => {
+  let e = L.estadoVazio("G");
+  assert.equal(L.marcaMeta(e, "M1"), "");
+  e = L.confirmarMeta(D, e, "M1", []);
+  assert.equal(L.marcaMeta(e, "M1"), "✓");
+  e = L.confirmarMeta(D, e, "M1", ["P08"]);
+  assert.equal(L.marcaMeta(e, "M1"), "✓✓");
+});
+
+test("trava em uso só se renovada há menos que a validade", () => {
+  assert.equal(L.travaEmUso(null, 1000, 60000), false);
+  assert.equal(L.travaEmUso({ sessao: "a", renovadaEmMs: null }, 1000, 60000), false);
+  assert.equal(L.travaEmUso({ sessao: "a", renovadaEmMs: 100000 }, 159999, 60000), true);
+  assert.equal(L.travaEmUso({ sessao: "a", renovadaEmMs: 100000 }, 160000, 60000), false);
+});
+
+test("resumo do grupo para o facilitador e ordem por nome", () => {
+  const doc = { nome: "Grupo 10", ligacoes: ["M1:P08", "M2:P01", "M2:P02"], confirmadas: ["M1", "M2", "M14"], versaoDados: 1 };
+  const r = L.resumoGrupo(D, { id: "grupo-10", doc, atualizadoEmMs: 5, trava: { sessao: "x", renovadaEmMs: 1000 } }, 2000, 60000);
+  assert.deepEqual({ ...r }, { id: "grupo-10", nome: "Grupo 10", confirmadas: 3, total: 26, ligacoes: 3, atualizadoEmMs: 5, emUso: true });
+  const vazio = L.resumoGrupo(D, { id: "grupo-x", doc: null, trava: null }, 0, 60000);
+  assert.equal(vazio.nome, "grupo-x");
+  assert.equal(vazio.emUso, false);
+  const ordem = L.ordenarResumos([{ nome: "Grupo 10" }, { nome: "grupo 2" }, { nome: "Azul" }]).map((x) => x.nome);
+  assert.deepEqual(ordem, ["Azul", "grupo 2", "Grupo 10"]);
+});

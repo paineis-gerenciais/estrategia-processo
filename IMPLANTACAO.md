@@ -44,12 +44,15 @@ Alternativa rápida, só para a primeira vez: **Firestore Database › Regras**,
 
 - Cada grupo usa um nome diferente (ex.: "Grupo 1" a "Grupo 6"). Nomes que só mudam acento, maiúsculas ou espaços são o mesmo grupo.
 - Peça nomes como "Grupo 1", sem nomes de pessoas (a tela também avisa).
-- Para recomeçar um grupo do zero, use outro nome. Apagar respostas só pelo console do Firebase (**Firestore Database › Dados**).
+- Acompanhe pela tela do **Facilitador** (botão no alto): progresso de cada grupo, quem está em uso agora, telas e resultados de cada um.
+- Um grupo aberto em dois computadores: só o primeiro edita; o outro vê em tempo real e assume sozinho se o primeiro sair (ou ficar 1 minuto sem internet).
+- Para recomeçar um grupo do zero, apague-o na tela do Facilitador (digitando o nome) ou use outro nome.
 - Sem internet, o painel continua e guarda neste navegador; ao confirmar de novo com internet, grava no banco.
 
 ## Depois da atividade
 
-- Exporte ou anote o que quiser guardar e apague os documentos da coleção `grupos` no console (**Firestore Database › Dados**).
+- Anote ou fotografe os resultados que quiser guardar (tela do Facilitador › Resultados) e apague os grupos pela mesma tela.
+  As travas antigas (coleção `travas`) somem junto com o grupo; as que sobrarem não guardam respostas e podem ser apagadas no console.
 - Nos computadores compartilhados, a cópia local fica no navegador. Para limpar, use "Limpar dados de navegação" do site (ou uma janela anônima no dia).
 - Mantenha o projeto no plano gratuito **Spark**, que não gera cobrança, ou crie um alerta de orçamento se mudar para o Blaze.
 

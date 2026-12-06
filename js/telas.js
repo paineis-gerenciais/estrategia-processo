@@ -28,7 +28,7 @@
 
   /* Cadeia de valor.
      opcoes.modo: "ver" | "selecionar" | "destacar"
-     selecionar: opcoes.selecionados (array), opcoes.aoAlternar(id)
+     selecionar: opcoes.selecionados (array), opcoes.aoAlternar(id), opcoes.somenteLer (botões desativados)
      destacar: opcoes.semMeta (array de processos), opcoes.macrosSemMeta (array), opcoes.contagem(id) -> nº de metas */
   function cadeia(dados, opcoes) {
     var modo = opcoes.modo || "ver";
@@ -43,7 +43,8 @@
           item = el("button", {
             type: "button", class: "processo processo-botao" + (marcado ? " marcado" : ""),
             "aria-pressed": marcado ? "true" : "false", "data-processo": p.id,
-            onclick: function () { opcoes.aoAlternar(p.id); }
+            disabled: !!opcoes.somenteLer,
+            onclick: opcoes.somenteLer ? null : function () { opcoes.aoAlternar(p.id); }
           }, [el("span", { class: "marca", "aria-hidden": "true" }), el("span", { class: "processo-nome", text: p.nome })]);
         } else if (modo === "destacar") {
           var sem = opcoes.semMeta.indexOf(p.id) !== -1;
@@ -68,7 +69,7 @@
       svg('<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0.4,0.4 91,0.4 99.6,50 91,99.6 0.4,99.6" fill="#e9f4fd" stroke="#154177" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>', "cadeia-seta-fundo"),
       grade
     ]);
-    return el("div", { class: "cadeia cadeia-" + modo }, [
+    return el("div", { class: "cadeia cadeia-" + modo + (opcoes.somenteLer ? " somente-ler" : "") }, [
       el("div", { class: "cadeia-barra", text: dados.cadeia.titulo }),
       el("div", { class: "cadeia-corpo" }, [
         seta,
@@ -88,12 +89,12 @@
     function linhaMeta(m) {
       var conteudo = [el("span", { class: "meta-id", text: m.id }), el("span", { class: "meta-texto", text: m.texto })];
       if (modo === "ligar") {
-        var conf = L.estaConfirmada(opcoes.estado, m.id);
-        var n = L.processosDaMeta(opcoes.estado, m.id).length;
-        var rotulo = !conf ? "a fazer" : n === 0 ? "sem processo" : n + (n === 1 ? " processo" : " processos");
-        conteudo.push(el("span", { class: "meta-situacao " + (!conf ? "pendente" : n ? "feita" : "vazia"), text: rotulo }));
+        // ✓: confirmada sem processo; ✓✓: confirmada com processo; nada: ainda não confirmada.
+        var marca = L.marcaMeta(opcoes.estado, m.id);
+        var rotulo = marca === "✓✓" ? "Confirmada, com processo ligado" : marca === "✓" ? "Confirmada, sem processo" : "Ainda não confirmada";
+        if (marca) conteudo.push(el("span", { class: "meta-marca" + (marca === "✓✓" ? " dupla" : ""), "aria-hidden": "true", text: marca }));
         return el("li", {}, [el("button", {
-          type: "button", class: "meta meta-botao" + (conf ? " confirmada" : ""), "data-meta": m.id,
+          type: "button", class: "meta meta-botao" + (marca ? " confirmada" : ""), "data-meta": m.id, "data-marca": marca,
           "aria-label": m.id + " " + m.texto + ". " + rotulo,
           onclick: function () { opcoes.aoClicar(m.id); }
         }, conteudo)]);
@@ -199,5 +200,39 @@
     });
   }
 
-  raiz.EP_TELAS = { el: el, cadeia: cadeia, mapa: mapa, matriz: matriz, resumo: resumo };
+  function dataHora(ms) {
+    if (!ms) return "—";
+    var d = new Date(ms);
+    var dois = function (n) { return String(n).padStart(2, "0"); };
+    return dois(d.getDate()) + "/" + dois(d.getMonth() + 1) + " " + dois(d.getHours()) + ":" + dois(d.getMinutes());
+  }
+
+  /* Lista do facilitador. linhas: resumos de EP_LOGICA.resumoGrupo; acoes: { abrir(id), resultados(id), apagar(id, nome, emUso) }. */
+  function listaGrupos(linhas, acoes) {
+    if (!linhas.length) return el("p", { class: "lista-vazia", text: "Nenhum grupo salvo ainda." });
+    var corpo = el("tbody", {}, linhas.map(function (g) {
+      return el("tr", { "data-grupo": g.id }, [
+        el("th", { scope: "row", class: "grupo-nome", text: g.nome }),
+        el("td", { class: "num", "data-rotulo": "Metas confirmadas" }, [
+          el("span", { text: g.confirmadas + "/" + g.total }),
+          el("span", { class: "mini-barra", "aria-hidden": "true" }, [el("span", { style: "width:" + Math.round(100 * g.confirmadas / g.total) + "%" })])
+        ]),
+        el("td", { class: "num", "data-rotulo": "Ligações", text: String(g.ligacoes) }),
+        el("td", { "data-rotulo": "Última gravação", text: dataHora(g.atualizadoEmMs) }),
+        el("td", { "data-rotulo": "Situação" }, [g.emUso ? el("span", { class: "chip chip-uso", text: "em uso agora" }) : el("span", { class: "texto-suave", text: "livre" })]),
+        el("td", { class: "acoes" }, [
+          el("button", { type: "button", class: "botao botao-pequeno", "data-acao": "abrir", onclick: function () { acoes.abrir(g.id); } }, ["Abrir telas"]),
+          el("button", { type: "button", class: "botao botao-pequeno", "data-acao": "resultados", onclick: function () { acoes.resultados(g.id); } }, ["Resultados"]),
+          el("button", { type: "button", class: "botao botao-pequeno botao-perigo", "data-acao": "apagar", "aria-label": "Apagar " + g.nome, onclick: function () { acoes.apagar(g.id, g.nome, g.emUso); } }, ["Apagar"])
+        ])
+      ]);
+    }));
+    return el("table", { class: "lista-grupos" }, [
+      el("caption", { class: "sr-only", text: "Grupos salvos" }),
+      el("thead", {}, [el("tr", {}, ["Grupo", "Metas confirmadas", "Ligações", "Última gravação", "Situação", "Ações"].map(function (t) { return el("th", { scope: "col", text: t }); }))]),
+      corpo
+    ]);
+  }
+
+  raiz.EP_TELAS = { el: el, cadeia: cadeia, mapa: mapa, matriz: matriz, resumo: resumo, listaGrupos: listaGrupos, dataHora: dataHora };
 })(window);

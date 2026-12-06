@@ -132,6 +132,33 @@
     return estado;
   }
 
+  // Marca da meta na tela 4: "" (não confirmada), "✓" (confirmada sem processo), "✓✓" (confirmada com processo).
+  function marcaMeta(estado, metaId) {
+    if (!estaConfirmada(estado, metaId)) return "";
+    return processosDaMeta(estado, metaId).length ? "✓✓" : "✓";
+  }
+
+  // Trava em uso: renovada há menos que a validade, pelo relógio local (só para exibir "em uso" ao facilitador).
+  function travaEmUso(trava, agoraMs, validadeMs) {
+    return !!(trava && trava.renovadaEmMs != null && agoraMs - trava.renovadaEmMs < validadeMs);
+  }
+
+  // Linha da lista do facilitador.
+  function resumoGrupo(dados, item, agoraMs, validadeMs) {
+    var estado = desserializar(dados, item.doc, item.id);
+    var p = progresso(dados, estado);
+    return {
+      id: item.id, nome: estado.nome, confirmadas: p.confirmadas, total: p.total,
+      ligacoes: totalLigacoes(estado), atualizadoEmMs: item.atualizadoEmMs || null,
+      emUso: travaEmUso(item.trava, agoraMs, validadeMs)
+    };
+  }
+
+  // Ordena a lista do facilitador pelo nome, como as pessoas leem ("Grupo 2" antes de "Grupo 10").
+  function ordenarResumos(lista) {
+    return lista.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR", { numeric: true, sensitivity: "base" }); });
+  }
+
   var api = {
     VERSAO_DADOS: VERSAO_DADOS, MAX_NOME: MAX_NOME,
     listarMetas: listarMetas, listarProcessos: listarProcessos,
@@ -139,7 +166,8 @@
     processosDaMeta: processosDaMeta, estaConfirmada: estaConfirmada, confirmarMeta: confirmarMeta,
     progresso: progresso, metasSemProcesso: metasSemProcesso, processosSemMeta: processosSemMeta,
     macroprocessosSemMeta: macroprocessosSemMeta, metasDoProcesso: metasDoProcesso, totalLigacoes: totalLigacoes,
-    serializar: serializar, desserializar: desserializar
+    serializar: serializar, desserializar: desserializar,
+    marcaMeta: marcaMeta, travaEmUso: travaEmUso, resumoGrupo: resumoGrupo, ordenarResumos: ordenarResumos
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else raiz.EP_LOGICA = api;
