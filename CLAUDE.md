@@ -46,11 +46,18 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 
 ## Dados e segurança
 
+- Tela 7 (matriz): `EP_CONFIG.mostrarLigacoes` (`false` no `config.js` desde a v1.1.0, oculta para todos; ausente ou `true` mostra).
+  A jornada (`npm run test:e2e`) roda com a tela oculta no computador e no celular e com ela ligada numa terceira rodada.
 - Firebase: projeto `estrategia-processo` (plano Spark, Firestore em southamerica-east1). Com `firebase: null` no `config.js`, **modo demonstração** (localStorage).
 - Coleção `grupos`, um documento por grupo, id = nome sem acento, minúsculo, com hífens (`js/logica.js`, `idGrupo`).
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
+- Coleção `travas`, um documento por grupo em edição (mesmo id): `{ sessao, renovadaEm }`. `sessao` = 20 letras/números por aba (sessionStorage).
+  Quem edita renova a cada 15 s (para com a aba escondida há mais de 5 min, `pararOcultoSegundos`); quem só vê assume se a trava ficar parada por 60 s (`EP_CONFIG.travaSegundos` e `renovarSegundos` mudam isso nos testes). Transações garantem um só editor.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.
-  As regras impedem listar grupos, apagar, trocar o nome, campos extras e valores desconhecidos ou repetidos nas listas (documento de no máximo ~8 KB).
+- **Riscos aceitos pelo Daniel em 2026-12-06 (issue #4, v1.1.0):** a tela do facilitador, sem senha, lista todos os grupos e apaga grupos;
+  a trava de edição vale só na tela (as regras não a impõem).
+  Cópia de segurança: Exportar/Importar JSON na tela do facilitador (`montarExportacao`/`lerExportacao` em `js/logica.js`; arquivo `{ app, versaoArquivo: 1, exportadoEm, grupos }`).
+  As regras impedem trocar o nome, campos extras, valores desconhecidos ou repetidos nas listas (documento de no máximo ~8 KB), datas do navegador e outras coleções.
 - **"Do escopo à avaliação"** (`escopo-avaliacao/js/armazenamento.js` descreve os formatos):
   `escopo/atual` (rodada em uso e a anterior), `escopoRodadas/{rodada}/grupos/{id}` (parte 1, parte 2 e se cada uma foi concluída),
   `escopoRodadas/{rodada}/pares/{avaliador}` e `.../alvos/{alvo}` (sorteio, gravados juntos em lotes de 4 pares por causa do limite de consultas das regras).
