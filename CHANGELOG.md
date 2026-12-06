@@ -9,6 +9,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 ### Adicionado
 - Trava de edição: o primeiro computador a abrir um grupo edita; os outros só veem, com as mudanças em tempo real. Se quem edita ficar 1 minuto sem dar sinal (página fechada, sem internet) ou trocar de grupo, quem está vendo assume sozinho, com o aviso "Agora você pode editar". A trava vale só na tela, risco aceito na issue #4. Coleção nova `travas` no Firestore (#4).
 - Tela do facilitador (botão "Facilitador" no alto, sem senha): lista dos grupos com metas confirmadas (x/26), ligações, última gravação e "em uso agora"; abrir as telas e os resultados de cada grupo só para ver; apagar um grupo de vez, digitando o nome para confirmar (#4).
+- Cópia de segurança na tela do facilitador: **Exportar JSON** baixa todos os grupos num arquivo; **Importar JSON** confere o arquivo, mostra o que vai ser criado ou substituído e grava tudo de uma vez. Grupos em uso agora ficam de fora; grupo que já existe mantém o nome gravado (#4).
 
 ### Alterado
 - Tela 4 (ligar metas): sai o "a fazer" e o número de processos dos botões. Meta confirmada sem processo mostra ✓; confirmada com processo, ✓✓ (#4).

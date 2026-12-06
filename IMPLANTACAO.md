@@ -47,11 +47,13 @@ Alternativa rápida, só para a primeira vez: **Firestore Database › Regras**,
 - Acompanhe pela tela do **Facilitador** (botão no alto): progresso de cada grupo, quem está em uso agora, telas e resultados de cada um.
 - Um grupo aberto em dois computadores: só o primeiro edita; o outro vê em tempo real e assume sozinho se o primeiro sair (ou ficar 1 minuto sem internet).
 - Para recomeçar um grupo do zero, apague-o na tela do Facilitador (digitando o nome) ou use outro nome.
+- **Cópia de segurança:** como a tela do Facilitador não tem senha, qualquer pessoa com o link pode apagar grupos. Antes e durante a atividade, clique em **Exportar JSON** de tempos em tempos e guarde o arquivo.
+  Para restaurar: **Facilitador › Importar JSON**, escolha o arquivo, confira a lista (novos, substituídos, em uso que ficam de fora) e **Importar**.
 - Sem internet, o painel continua e guarda neste navegador; ao confirmar de novo com internet, grava no banco.
 
 ## Depois da atividade
 
-- Anote ou fotografe os resultados que quiser guardar (tela do Facilitador › Resultados) e apague os grupos pela mesma tela.
+- Clique em **Exportar JSON** para guardar as respostas de todos os grupos e, se quiser, apague os grupos pela mesma tela.
   As travas antigas (coleção `travas`) somem junto com o grupo; as que sobrarem não guardam respostas e podem ser apagadas no console.
 - Nos computadores compartilhados, a cópia local fica no navegador. Para limpar, use "Limpar dados de navegação" do site (ou uma janela anônima no dia).
 - Mantenha o projeto no plano gratuito **Spark**, que não gera cobrança, ou crie um alerta de orçamento se mudar para o Blaze.

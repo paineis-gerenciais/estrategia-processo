@@ -159,6 +159,44 @@
     return lista.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR", { numeric: true, sensitivity: "base" }); });
   }
 
+  /* ---------- cópia de segurança (exportar e importar JSON, tela do facilitador) ---------- */
+  var APP_ARQUIVO = "estrategia-processo";
+  var VERSAO_ARQUIVO = 1;
+  var MAX_GRUPOS_ARQUIVO = 200;
+  var ID_VALIDO = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+  // Arquivo exportado: só as respostas (sem travas nem datas do banco).
+  function montarExportacao(dados, itens, agoraIso) {
+    var grupos = itens.map(function (i) {
+      var doc = serializar(dados, desserializar(dados, i.doc, i.id));
+      return { id: i.id, nome: doc.nome, ligacoes: doc.ligacoes, confirmadas: doc.confirmadas, versaoDados: doc.versaoDados };
+    }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    return { app: APP_ARQUIVO, versaoArquivo: VERSAO_ARQUIVO, exportadoEm: agoraIso, grupos: grupos };
+  }
+
+  // Lê um arquivo exportado. Devolve { grupos: [{ id, doc }], erro? }; o conteúdo passa pela mesma limpeza da leitura do banco.
+  function lerExportacao(dados, texto) {
+    var obj;
+    try { obj = JSON.parse(texto); } catch (e) { return { grupos: [], erro: "O arquivo não é um JSON válido." }; }
+    if (!obj || obj.app !== APP_ARQUIVO || obj.versaoArquivo !== VERSAO_ARQUIVO || !Array.isArray(obj.grupos)) {
+      return { grupos: [], erro: "Este arquivo não é uma cópia exportada desta atividade." };
+    }
+    if (obj.grupos.length > MAX_GRUPOS_ARQUIVO) return { grupos: [], erro: "O arquivo tem mais de " + MAX_GRUPOS_ARQUIVO + " grupos." };
+    var vistos = {}, grupos = [];
+    for (var k = 0; k < obj.grupos.length; k++) {
+      var g = obj.grupos[k];
+      var nome = g && typeof g.nome === "string" ? limparNomeGrupo(g.nome) : "";
+      var id = g && typeof g.id === "string" ? g.id : "";
+      if (!nome || !ID_VALIDO.test(id) || id.length > MAX_NOME || id !== idGrupo(nome)) {
+        return { grupos: [], erro: "O grupo " + (k + 1) + " do arquivo está com nome ou identificador inválido." };
+      }
+      if (vistos[id]) return { grupos: [], erro: "O grupo " + nome + " aparece duas vezes no arquivo." };
+      vistos[id] = true;
+      grupos.push({ id: id, doc: serializar(dados, desserializar(dados, g, nome)) });
+    }
+    return { grupos: grupos };
+  }
+
   var api = {
     VERSAO_DADOS: VERSAO_DADOS, MAX_NOME: MAX_NOME,
     listarMetas: listarMetas, listarProcessos: listarProcessos,
@@ -167,7 +205,8 @@
     progresso: progresso, metasSemProcesso: metasSemProcesso, processosSemMeta: processosSemMeta,
     macroprocessosSemMeta: macroprocessosSemMeta, metasDoProcesso: metasDoProcesso, totalLigacoes: totalLigacoes,
     serializar: serializar, desserializar: desserializar,
-    marcaMeta: marcaMeta, travaEmUso: travaEmUso, resumoGrupo: resumoGrupo, ordenarResumos: ordenarResumos
+    marcaMeta: marcaMeta, travaEmUso: travaEmUso, resumoGrupo: resumoGrupo, ordenarResumos: ordenarResumos,
+    montarExportacao: montarExportacao, lerExportacao: lerExportacao, MAX_GRUPOS_ARQUIVO: MAX_GRUPOS_ARQUIVO
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else raiz.EP_LOGICA = api;

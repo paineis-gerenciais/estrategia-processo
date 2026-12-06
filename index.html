@@ -122,6 +122,9 @@
       </div>
       <div class="facilitador-botoes">
         <button class="botao" type="button" id="btn-atualizar-lista">Atualizar</button>
+        <button class="botao" type="button" id="btn-exportar">Exportar JSON</button>
+        <button class="botao" type="button" id="btn-importar">Importar JSON</button>
+        <input type="file" id="arquivo-importar" accept=".json,application/json" hidden>
         <button class="botao" type="button" id="btn-sair-facilitador">Sair</button>
       </div>
     </div>
@@ -148,6 +151,17 @@
     <span class="espaco"></span>
     <button class="botao" type="button" id="btn-cancelar">Cancelar</button>
     <button class="botao botao-primario" type="button" id="btn-confirmar">Confirmar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-importar" class="dlg-aviso" aria-labelledby="dlg-importar-titulo">
+  <h2 id="dlg-importar-titulo">Importar a cópia?</h2>
+  <p id="dlg-importar-texto"></p>
+  <ul id="dlg-importar-lista" class="lista-importar"></ul>
+  <p class="erro" id="erro-importar" role="alert"></p>
+  <div class="dlg-acoes">
+    <button class="botao" type="button" id="btn-importar-cancelar">Cancelar</button>
+    <button class="botao botao-primario" type="button" id="btn-importar-confirmar">Importar</button>
   </div>
 </dialog>
 

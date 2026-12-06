@@ -484,6 +484,95 @@
     });
   }
 
+  /* ---------- cópia de segurança: exportar e importar JSON ---------- */
+  var MAX_BYTES_ARQUIVO = 2 * 1024 * 1024;
+
+  function statusFacilitador(texto, erro) {
+    var st = $("facilitador-status");
+    st.className = "salvamento" + (erro ? " erro" : " ok");
+    st.textContent = texto;
+  }
+
+  function exportar() {
+    statusFacilitador("Preparando a cópia…");
+    A.listar().then(function (itens) {
+      var agora = new Date();
+      var arq = L.montarExportacao(D, itens, agora.toISOString());
+      var dois = function (n) { return String(n).padStart(2, "0"); };
+      var nome = "estrategia-processo-grupos-" + agora.getFullYear() + "-" + dois(agora.getMonth() + 1) + "-" + dois(agora.getDate()) +
+        "-" + dois(agora.getHours()) + dois(agora.getMinutes()) + ".json";
+      var url = URL.createObjectURL(new Blob([JSON.stringify(arq, null, 2)], { type: "application/json" }));
+      var a = T.el("a", { href: url, download: nome, hidden: true });
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      statusFacilitador("Cópia baixada: " + nome + " (" + arq.grupos.length + (arq.grupos.length === 1 ? " grupo)." : " grupos)."));
+    }, function () { statusFacilitador("Não foi possível ler os grupos para a cópia. Confira a internet e tente de novo.", true); });
+  }
+
+  // Lê o arquivo, compara com o banco e mostra o que vai acontecer antes de gravar.
+  function arquivoEscolhido() {
+    var input = $("arquivo-importar");
+    var arquivo = input.files && input.files[0];
+    input.value = "";
+    if (!arquivo) return;
+    if (arquivo.size > MAX_BYTES_ARQUIVO) { statusFacilitador("O arquivo é grande demais para ser uma cópia desta atividade.", true); return; }
+    statusFacilitador("Lendo o arquivo…");
+    Promise.all([arquivo.text(), A.listar()]).then(function (r) {
+      var lido = L.lerExportacao(D, r[0]);
+      if (lido.erro) { statusFacilitador(lido.erro, true); return; }
+      if (!lido.grupos.length) { statusFacilitador("O arquivo não tem nenhum grupo.", true); return; }
+      var agora = Date.now(), noBanco = {};
+      r[1].forEach(function (i) { noBanco[i.id] = L.resumoGrupo(D, i, agora, VALIDADE_MS); });
+      var gravar = [], linhas = [], emUso = 0;
+      lido.grupos.forEach(function (g) {
+        var atual = noBanco[g.id];
+        var p = g.doc.confirmadas.length + "/26";
+        if (atual && atual.emUso) {
+          emUso++;
+          linhas.push({ texto: g.doc.nome + " · fica de fora: em uso agora", suave: true });
+          return;
+        }
+        // Grupo que já existe: mantém o nome gravado no banco (as regras não deixam trocar).
+        var doc = Object.assign({}, g.doc, atual ? { nome: atual.nome } : {});
+        gravar.push({ id: g.id, doc: doc });
+        linhas.push({ texto: doc.nome + " · " + p + (atual ? " · substitui o que está no banco (" + atual.confirmadas + "/26)" : " · novo") });
+      });
+      f.importando = gravar;
+      var novos = gravar.filter(function (g) { return !noBanco[g.id]; }).length;
+      var subst = gravar.length - novos, partes = [];
+      if (novos) partes.push(novos + (novos === 1 ? " novo" : " novos"));
+      if (subst) partes.push(subst + (subst === 1 ? " substituído" : " substituídos"));
+      $("dlg-importar-texto").textContent = gravar.length
+        ? (gravar.length === 1 ? "Será gravado 1 grupo" : "Serão gravados " + gravar.length + " grupos") + ": " + partes.join(" e ") + "." +
+          (emUso ? " " + (emUso === 1 ? "1 grupo em uso agora fica de fora." : emUso + " grupos em uso agora ficam de fora.") : "")
+        : "Todos os grupos do arquivo estão em uso agora. Nada será gravado.";
+      trocar("dlg-importar-lista", linhas.map(function (l) { return T.el("li", { class: l.suave ? "texto-suave" : null, text: l.texto }); }));
+      $("erro-importar").textContent = "";
+      $("btn-importar-confirmar").disabled = !gravar.length;
+      statusFacilitador("");
+      $("dlg-importar").showModal();
+    }, function () { statusFacilitador("Não foi possível ler o arquivo ou os grupos do banco. Confira a internet e tente de novo.", true); });
+  }
+
+  function importarConfirmado() {
+    var lista = f.importando || [];
+    var btn = $("btn-importar-confirmar");
+    btn.disabled = true;
+    btn.textContent = "Importando…";
+    A.importar(lista).then(function () {
+      btn.textContent = "Importar";
+      $("dlg-importar").close();
+      f.importando = null;
+      atualizarLista("Importados: " + lista.length + (lista.length === 1 ? " grupo." : " grupos."));
+    }, function () {
+      btn.textContent = "Importar";
+      btn.disabled = false;
+      $("erro-importar").textContent = "Não foi possível gravar. Nada foi alterado. Confira a internet e tente de novo.";
+    });
+  }
+
   /* ---------- início ---------- */
   function iniciar() {
     var modo = $("modo");
@@ -507,6 +596,11 @@
     $("btn-voltar-facilitador").addEventListener("click", abrirFacilitador);
     $("confirmar-nome").addEventListener("input", function () { $("btn-apagar-confirmar").disabled = !nomeConfere(); $("erro-apagar").textContent = ""; });
     $("form-apagar").addEventListener("submit", apagarConfirmado);
+    $("btn-exportar").addEventListener("click", exportar);
+    $("btn-importar").addEventListener("click", function () { $("arquivo-importar").click(); });
+    $("arquivo-importar").addEventListener("change", arquivoEscolhido);
+    $("btn-importar-confirmar").addEventListener("click", importarConfirmado);
+    $("btn-importar-cancelar").addEventListener("click", function () { f.importando = null; $("dlg-importar").close(); });
     $("btn-apagar-cancelar").addEventListener("click", function () { f.apagando = null; $("dlg-apagar").close(); });
 
     // Aba que volta a ficar visível renova na hora (o navegador atrasa os relógios de abas escondidas).

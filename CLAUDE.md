@@ -47,6 +47,7 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.
 - **Riscos aceitos pelo Daniel em 2026-12-06 (issue #4, v1.1.0):** a tela do facilitador, sem senha, lista todos os grupos e apaga grupos;
   a trava de edição vale só na tela (as regras não a impõem).
+  Cópia de segurança: Exportar/Importar JSON na tela do facilitador (`montarExportacao`/`lerExportacao` em `js/logica.js`; arquivo `{ app, versaoArquivo: 1, exportadoEm, grupos }`).
   As regras impedem trocar o nome, campos extras, valores desconhecidos ou repetidos nas listas (documento de no máximo ~8 KB), datas do navegador e outras coleções.
 - Permissões de verdade ficam em `firestore.rules` (esconder na tela não protege).
 - Texto do usuário sempre por `textContent` (nunca `innerHTML`).

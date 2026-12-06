@@ -151,6 +151,18 @@ try {
   await f.waitForFunction(() => document.querySelectorAll("#mapa-destaque .meta.destaque").length === 23, null, { timeout: 10000 });
   ok("facilitador vê os resultados do grupo, atualizados em tempo real");
   await f.click("#btn-voltar-facilitador");
+  await f.waitForSelector('.lista-grupos tr[data-grupo="grupo-acao-7"]');
+  const [baixado] = await Promise.all([f.waitForEvent("download"), f.click("#btn-exportar")]);
+  const copia = await baixado.path();
+  const arq = JSON.parse(await readFile(copia, "utf8"));
+  assert.deepEqual(arq.grupos.map((g) => g.id), ["grupo-acao-7"]);
+  assert.deepEqual(arq.grupos[0].ligacoes, ["M3:P09", "M3:P12", "M5:P02", "M20:P04"]);
+  await f.setInputFiles("#arquivo-importar", copia);
+  await f.waitForSelector("#dlg-importar[open]");
+  assert.match(await f.locator("#dlg-importar-lista").textContent(), /fica de fora: em uso agora/);
+  assert.ok(await f.locator("#btn-importar-confirmar").isDisabled());
+  await f.click("#btn-importar-cancelar");
+  ok("facilitador exportou a cópia; importar deixa de fora o grupo em uso");
   await f.click('.lista-grupos tr[data-grupo="grupo-acao-7"] [data-acao="apagar"]');
   assert.ok(await f.locator("#dlg-apagar-uso").isVisible());
   await f.fill("#confirmar-nome", "Grupo Ação 7");
@@ -163,6 +175,31 @@ try {
   await a.waitForTimeout(2500); // nenhuma gravação ou renovação atrasada recria o grupo
   assert.equal(await lerBanco("grupos", "grupo-acao-7"), undefined);
   ok("facilitador apagou de vez (grupo e trava); quem estava no grupo foi avisado");
+
+  await f.setInputFiles("#arquivo-importar", copia);
+  await f.waitForSelector("#dlg-importar[open]");
+  assert.match(await f.locator("#dlg-importar-texto").textContent(), /1 novo/);
+  await f.click("#btn-importar-confirmar");
+  await f.waitForFunction(() => /Importados: 1 grupo/.test(document.getElementById("facilitador-status").textContent), null, { timeout: 10000 });
+  const volta = await lerBanco("grupos", "grupo-acao-7");
+  assert.equal(volta.nome, "Grupo Ação 7");
+  assert.deepEqual(volta.ligacoes, arq.grupos[0].ligacoes);
+  assert.deepEqual(volta.confirmadas, ["M3", "M5", "M14", "M20"]);
+  ok("importar a cópia devolveu o grupo apagado ao banco, igual");
+
+  // Importar por cima de um grupo existente com o nome digitado diferente: mantém o nome do banco (regras).
+  const outra = JSON.parse(JSON.stringify(arq));
+  outra.grupos[0].nome = "grupo acao 7";
+  outra.grupos[0].ligacoes = ["M1:P01"]; outra.grupos[0].confirmadas = ["M1"];
+  await f.setInputFiles("#arquivo-importar", { name: "c.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(outra)) });
+  await f.waitForSelector("#dlg-importar[open]");
+  assert.match(await f.locator("#dlg-importar-lista").textContent(), /substitui/);
+  await f.click("#btn-importar-confirmar");
+  await f.waitForFunction(() => /Importados/.test(document.getElementById("facilitador-status").textContent), null, { timeout: 10000 });
+  const sub = await lerBanco("grupos", "grupo-acao-7");
+  assert.equal(sub.nome, "Grupo Ação 7");
+  assert.deepEqual(sub.ligacoes, ["M1:P01"]);
+  ok("importar por cima substitui as respostas e mantém o nome gravado");
 
   assert.deepEqual(erros, []);
   console.log("\n✓ Firestore pelo navegador sem falhas");

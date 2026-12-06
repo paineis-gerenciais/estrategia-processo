@@ -247,6 +247,19 @@
     });
   }
 
+  // Grava de uma vez os grupos de uma cópia importada: [{ id, doc }]. Tudo ou nada (lote).
+  function importar(lista) {
+    if (modo !== "firestore") {
+      lista.forEach(function (g) { gravarLocal(g.id, Object.assign({}, g.doc, { atualizadoEmMs: Date.now() })); });
+      return Promise.resolve();
+    }
+    return banco().then(function (db) {
+      var lote = db.batch();
+      lista.forEach(function (g) { lote.set(db.collection(colecao()).doc(g.id), Object.assign({}, g.doc, { atualizadoEm: agoraServidor() })); });
+      return lote.commit();
+    });
+  }
+
   raiz.EP_ARMAZENAMENTO = {
     modo: function () { return modo; },
     carregar: carregar,
@@ -258,6 +271,7 @@
     observarTrava: observarTrava,
     listar: listar,
     apagar: apagar,
+    importar: importar,
     apagarLocal: apagarLocal,
     LIMITE_LISTA: LIMITE_LISTA
   };

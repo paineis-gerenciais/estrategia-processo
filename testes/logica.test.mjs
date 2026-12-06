@@ -173,3 +173,39 @@ test("resumo do grupo para o facilitador e ordem por nome", () => {
   const ordem = L.ordenarResumos([{ nome: "Grupo 10" }, { nome: "grupo 2" }, { nome: "Azul" }]).map((x) => x.nome);
   assert.deepEqual(ordem, ["Azul", "grupo 2", "Grupo 10"]);
 });
+
+test("exportar e importar: o arquivo volta igual e passa pela limpeza", () => {
+  const itens = [
+    { id: "grupo-2", doc: { nome: "Grupo 2", ligacoes: ["M2:P01", "M1:P08", "lixo"], confirmadas: ["M1", "M2", "M14"], versaoDados: 1, atualizadoEm: { x: 1 } } },
+    { id: "azul", doc: { nome: "Azul", ligacoes: [], confirmadas: [], versaoDados: 1 } }
+  ];
+  const arq = L.montarExportacao(D, itens, "2026-12-06T20:00:00.000Z");
+  assert.equal(arq.app, "estrategia-processo");
+  assert.equal(arq.versaoArquivo, 1);
+  assert.deepEqual(arq.grupos.map((g) => g.id), ["azul", "grupo-2"]);
+  assert.deepEqual([...arq.grupos[1].ligacoes], ["M1:P08", "M2:P01"]);
+  assert.equal("atualizadoEm" in arq.grupos[1], false);
+  const lido = L.lerExportacao(D, JSON.stringify(arq));
+  assert.equal(lido.erro, undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(lido.grupos)), [
+    { id: "azul", doc: { nome: "Azul", ligacoes: [], confirmadas: [], versaoDados: 1 } },
+    { id: "grupo-2", doc: { nome: "Grupo 2", ligacoes: ["M1:P08", "M2:P01"], confirmadas: ["M1", "M2", "M14"], versaoDados: 1 } }
+  ]);
+});
+
+test("importar recusa arquivo estranho, id que não bate com o nome, repetido ou grande demais", () => {
+  const base = { app: "estrategia-processo", versaoArquivo: 1, grupos: [] };
+  const ler = (o) => L.lerExportacao(D, typeof o === "string" ? o : JSON.stringify(o));
+  assert.match(ler("{x").erro, /JSON/);
+  assert.match(ler({ ...base, app: "outro" }).erro, /não é uma cópia/);
+  assert.match(ler({ ...base, versaoArquivo: 2 }).erro, /não é uma cópia/);
+  assert.match(ler({ ...base, grupos: [{ id: "x", nome: "Grupo 1" }] }).erro, /inválido/);
+  assert.match(ler({ ...base, grupos: [{ id: "../x", nome: "../x" }] }).erro, /inválido/);
+  assert.match(ler({ ...base, grupos: [{ id: "g", nome: "" }] }).erro, /inválido/);
+  assert.match(ler({ ...base, grupos: [{ id: "g", nome: "G" }, { id: "g", nome: "g" }] }).erro, /duas vezes/);
+  assert.match(ler({ ...base, grupos: Array.from({ length: 201 }, (_, i) => ({ id: "g" + i, nome: "g" + i })) }).erro, /mais de 200/);
+  const ok = ler({ ...base, grupos: [{ id: "grupo-1", nome: "Grupo 1", ligacoes: ["M99:P01", "M1:P01"], confirmadas: "x" }] });
+  assert.equal(ok.erro, undefined);
+  assert.deepEqual([...ok.grupos[0].doc.ligacoes], ["M1:P01"]);
+  assert.deepEqual([...ok.grupos[0].doc.confirmadas], ["M1"]);
+});

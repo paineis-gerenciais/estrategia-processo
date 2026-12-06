@@ -28,6 +28,7 @@ Se quem edita trocar de grupo, ou ficar 1 minuto sem dar sinal (página fechada,
 
 Botão **Facilitador**, no alto. Mostra todos os grupos com metas confirmadas, ligações, última gravação e quem está em uso agora.
 Dá para abrir as telas e os resultados de cada grupo (só ver) e apagar um grupo de vez, digitando o nome para confirmar. Não tem senha (risco aceito na issue #4).
+**Exportar JSON** baixa uma cópia de todos os grupos; **Importar JSON** devolve uma cópia ao banco (cria os que faltam e substitui os que existem, menos os em uso agora).
 
 ## Arquivos
 

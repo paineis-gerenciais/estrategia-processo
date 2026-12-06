@@ -207,9 +207,23 @@ async function jornada(nome, contexto) {
   });
   await foto("9-facilitador-so-ver");
 
-  await passo("facilitador: apagar exige digitar o nome e apaga de vez", async () => {
+  let copia;
+  await passo("facilitador: exportar baixa a cópia em JSON com o grupo", async () => {
     await pagina.click("#btn-cancelar");
     await pagina.click("#btn-voltar-facilitador");
+    await pagina.waitForSelector(".lista-grupos");
+    const [baixado] = await Promise.all([pagina.waitForEvent("download"), pagina.click("#btn-exportar")]);
+    assert.match(baixado.suggestedFilename(), /^estrategia-processo-grupos-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
+    copia = await baixado.path();
+    const arq = JSON.parse(await readFile(copia, "utf8"));
+    assert.equal(arq.app, "estrategia-processo");
+    assert.equal(arq.grupos.length, 1);
+    assert.equal(arq.grupos[0].nome, "Grupo <b>Teste</b>");
+    assert.equal(arq.grupos[0].ligacoes.length, 5);
+    assert.match(await pagina.locator("#facilitador-status").textContent(), /Cópia baixada/);
+  });
+
+  await passo("facilitador: apagar exige digitar o nome e apaga de vez", async () => {
     await pagina.click('.lista-grupos [data-acao="apagar"]');
     await pagina.waitForSelector("#dlg-apagar[open]");
     assert.ok(await pagina.locator("#btn-apagar-confirmar").isDisabled());
@@ -222,6 +236,30 @@ async function jornada(nome, contexto) {
     await pagina.waitForFunction(() => !document.getElementById("dlg-apagar").open);
     await pagina.waitForSelector(".lista-vazia");
     assert.match(await pagina.locator("#facilitador-status").textContent(), /apagado/);
+  });
+
+  await passo("facilitador: importar arquivo errado avisa e não grava", async () => {
+    await pagina.setInputFiles("#arquivo-importar", { name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"app":"outro"}') });
+    await pagina.waitForFunction(() => /não é uma cópia/.test(document.getElementById("facilitador-status").textContent));
+    assert.equal(await pagina.locator("#dlg-importar[open]").count(), 0);
+  });
+
+  await passo("facilitador: importar a cópia devolve o grupo apagado", async () => {
+    await pagina.setInputFiles("#arquivo-importar", copia);
+    await pagina.waitForSelector("#dlg-importar[open]");
+    assert.match(await pagina.locator("#dlg-importar-texto").textContent(), /Será gravado 1 grupo: 1 novo\./);
+    await foto("11-importar");
+    await pagina.click("#btn-importar-confirmar");
+    await pagina.waitForFunction(() => /Importados: 1 grupo/.test(document.getElementById("facilitador-status").textContent));
+    assert.match(await pagina.locator('.lista-grupos tr[data-grupo="grupo-b-teste-b"]').textContent(), /4\/26/);
+    await pagina.click('.lista-grupos [data-acao="resultados"]');
+    await pagina.click('.etapa >> text="Ligações"');
+    assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
+    await pagina.click("#btn-voltar-facilitador");
+    await pagina.click('.lista-grupos [data-acao="apagar"]');
+    await pagina.fill("#confirmar-nome", "grupo b teste b");
+    await pagina.click("#btn-apagar-confirmar");
+    await pagina.waitForSelector(".lista-vazia");
   });
 
   await passo("depois de apagado, o mesmo nome começa do zero", async () => {
