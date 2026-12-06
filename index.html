@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Da estratégia ao processo</title>
+<meta name="description" content="Atividade: ligar as metas do mapa estratégico aos processos da cadeia de valor do CBMMT.">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-linha">
+    <div class="topo-titulo">
+      <h1>Da estratégia ao processo</h1>
+      <p class="topo-sub">Mapa estratégico × cadeia de valor · Corpo de Bombeiros Militar de Mato Grosso</p>
+    </div>
+    <div class="logos">
+      <img class="logo-esquerda" src="logo-esquerda.png" alt="Corpo de Bombeiros Militar de Mato Grosso" onerror="this.style.visibility='hidden'">
+      <span class="logo-divisor" aria-hidden="true"></span>
+      <img class="logo-direita" src="logo-direita.png" alt="Fundação Dom Cabral" onerror="this.style.visibility='hidden'">
+    </div>
+  </div>
+  <div class="topo-estado">
+    <span id="grupo-atual" class="chip" hidden></span>
+    <button id="btn-trocar" class="link" type="button" hidden>Trocar de grupo</button>
+    <span id="modo" class="chip chip-modo"></span>
+    <span id="salvamento" class="salvamento" role="status" aria-live="polite"></span>
+  </div>
+  <nav class="etapas" aria-label="Etapas da atividade">
+    <ol id="etapas"></ol>
+  </nav>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+  <section class="tela" data-etapa="1" aria-labelledby="t1">
+    <div class="instrucao">
+      <h2 id="t1" class="titulo-slide">Atividade</h2>
+      <p class="instrucao-texto">Formem grupos de 5 e analisem a <strong>Cadeia de Valor do CBMMT</strong> e a comparem com o <strong>Mapa Estratégico</strong>. Considerando estes dois instrumentos, reflitam e respondam:</p>
+      <ul class="instrucao-perguntas">
+        <li>Quais macroprocessos respondem diretamente a quais metas do planejamento estratégico?</li>
+        <li>Há algum macroprocesso finalístico que não possua nenhuma conexão com algum objetivo estratégico?</li>
+        <li>Há algum objetivo estratégico que não possua um macroprocesso correspondente na cadeia de valor?</li>
+      </ul>
+      <div class="instrucao-colunas">
+        <div class="cartao">
+          <h3>Como funciona</h3>
+          <ol class="passos">
+            <li>Vejam a <strong>cadeia de valor</strong>.</li>
+            <li>Vejam o <strong>mapa estratégico</strong>.</li>
+            <li>No mapa, cliquem em cada meta e marquem os <strong>processos</strong> que contribuem diretamente para ela. Pode marcar mais de um, ou nenhum. Depois, <strong>Confirmar</strong>.</li>
+            <li>No fim, o painel mostra as metas sem processo, os processos sem meta e todas as ligações.</li>
+          </ol>
+        </div>
+        <form id="form-grupo" class="cartao form-grupo" novalidate>
+          <h3><label for="nome-grupo">Nome do grupo</label></h3>
+          <p class="ajuda" id="ajuda-grupo">Ex.: Grupo 3. Com o mesmo nome, o grupo retoma de onde parou.</p>
+          <input id="nome-grupo" name="nome" type="text" maxlength="60" autocomplete="off" required aria-describedby="ajuda-grupo erro-grupo">
+          <p class="erro" id="erro-grupo" role="alert"></p>
+          <button class="botao botao-primario" type="submit" id="btn-comecar">Começar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="tela" data-etapa="2" aria-labelledby="t2" hidden>
+    <h2 id="t2" class="titulo-tela">Cadeia de valor</h2>
+    <p class="ajuda-tela">Os 8 macroprocessos (blocos azuis) e seus 25 processos (caixas claras).</p>
+    <div id="cadeia-ver"></div>
+  </section>
+
+  <section class="tela" data-etapa="3" aria-labelledby="t3" hidden>
+    <h2 id="t3" class="sr-only">Mapa estratégico</h2>
+    <div id="mapa-ver"></div>
+  </section>
+
+  <section class="tela" data-etapa="4" aria-labelledby="t4" hidden>
+    <h2 id="t4" class="sr-only">Ligar metas a processos</h2>
+    <div class="barra-progresso" aria-live="polite">
+      <div>
+        <strong id="progresso-texto"></strong>
+        <span class="ajuda">Cliquem numa meta para escolher os processos. Dá para reabrir uma meta já confirmada.</span>
+      </div>
+      <div class="progresso" aria-hidden="true"><span id="progresso-barra"></span></div>
+    </div>
+    <div id="mapa-ligar"></div>
+  </section>
+
+  <section class="tela" data-etapa="5" aria-labelledby="t5" hidden>
+    <h2 id="t5" class="sr-only">Metas sem processo ligado</h2>
+    <div id="resumo-metas" class="resumo"></div>
+    <div id="mapa-destaque"></div>
+  </section>
+
+  <section class="tela" data-etapa="6" aria-labelledby="t6" hidden>
+    <h2 id="t6" class="titulo-tela">Processos sem meta ligada</h2>
+    <div id="resumo-processos" class="resumo"></div>
+    <div id="cadeia-destaque"></div>
+  </section>
+
+  <section class="tela" data-etapa="7" aria-labelledby="t7" hidden>
+    <h2 id="t7" class="titulo-tela">Ligações entre metas e processos</h2>
+    <div id="resumo-matriz" class="resumo"></div>
+    <div id="matriz" class="matriz-rolagem" tabindex="0" role="region" aria-label="Matriz de metas e processos"></div>
+  </section>
+
+  <div class="navegacao" id="navegacao" hidden>
+    <button class="botao" type="button" id="btn-voltar">← Voltar</button>
+    <button class="botao botao-primario" type="button" id="btn-avancar">Avançar →</button>
+  </div>
+</main>
+
+<dialog id="dlg-ligar" class="dlg-tela" aria-labelledby="dlg-ligar-titulo">
+  <div class="dlg-cabecalho">
+    <p class="dlg-objetivo" id="dlg-ligar-objetivo"></p>
+    <h2 id="dlg-ligar-titulo"></h2>
+    <p class="ajuda">Marquem os processos da cadeia de valor que contribuem diretamente para esta meta. Pode marcar mais de um, ou nenhum.</p>
+  </div>
+  <div class="dlg-corpo" id="cadeia-selecionar"></div>
+  <div class="dlg-rodape">
+    <span id="dlg-contagem" aria-live="polite"></span>
+    <button class="link" type="button" id="btn-limpar">Desmarcar todos</button>
+    <span class="espaco"></span>
+    <button class="botao" type="button" id="btn-cancelar">Cancelar</button>
+    <button class="botao botao-primario" type="button" id="btn-confirmar">Confirmar</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-pendentes" class="dlg-aviso" aria-labelledby="dlg-pendentes-titulo">
+  <h2 id="dlg-pendentes-titulo">Ainda faltam metas</h2>
+  <p id="dlg-pendentes-texto"></p>
+  <div class="dlg-acoes">
+    <button class="botao" type="button" id="btn-continuar-ligando">Voltar e continuar</button>
+    <button class="botao botao-primario" type="button" id="btn-ver-assim">Ver resultados assim mesmo</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/telas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

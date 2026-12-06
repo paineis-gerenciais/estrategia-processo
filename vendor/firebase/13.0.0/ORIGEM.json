@@ -1,0 +1,9 @@
+{
+  "pacote": "firebase",
+  "versao": "13.0.0",
+  "registro": "https://registry.npmjs.org/firebase/-/firebase-13.0.0.tgz",
+  "integridade_npm": "sha512-4cChZajVtuOijT/t7Vw1GZRTuohCxw+aoc8DAwhF+CSbS+zhqHE+i5PzEVttIySw7oKerBDRZRyDt4FynrWecg==",
+  "arquivos": ["firebase-app-compat.js", "firebase-firestore-compat.js"],
+  "motivo": "SDK servido pelo próprio site: não depende de CDN externa (redes de escola e de órgão público podem bloquear www.gstatic.com) e é a mesma versão testada no emulador (devDependencies).",
+  "como_atualizar": "Trocar a versão de firebase em package.json, npm install, copiar os dois arquivos de node_modules/firebase/ para vendor/firebase/<versao>/, refazer MANIFESTO.sha256 (sha256sum) e trocar VERSAO_SDK em js/armazenamento.js."
+}

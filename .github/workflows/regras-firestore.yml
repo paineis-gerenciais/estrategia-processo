@@ -1,0 +1,50 @@
+# Publica as regras e os índices do Firestore quando eles mudam na main.
+# Separado do site porque muda permissões de dados na hora; atenção à ordem
+# entre regras e site (PADRAO-PAINEIS.md, 4.4).
+#
+# Configurar no repositório:
+#   segredo  FIREBASE_SERVICE_ACCOUNT   JSON da conta de serviço do Firebase
+#   variável FIREBASE_PROJECT_ID        id do projeto Firebase
+name: regras
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - firestore.indexes.json
+  workflow_dispatch:
+
+concurrency:
+  group: regras
+  cancel-in-progress: false
+
+jobs:
+  regras:
+    # Só roda depois de configurado o projeto Firebase (IMPLANTACAO.md, passo 3).
+    if: vars.FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      # roda só se o painel definir o script (regras testadas no emulador)
+      - name: Testar as regras
+        run: npm run test:regras --if-present
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Publicar regras e índices
+        run: >
+          npx --yes firebase-tools@15.34.0 deploy
+          --only firestore:rules,firestore:indexes
+          --project "${{ vars.FIREBASE_PROJECT_ID }}"
+          --non-interactive

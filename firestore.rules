@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Regras do Firestore do painel "Da estratégia ao processo" (sem login).
+// Risco aceito pelo Daniel em 2026-12-06 (issue #1): quem tem o link e sabe o nome de um grupo
+// pode ver e alterar as respostas dele. Estas regras limitam o resto:
+//  - só existe a coleção "grupos", um documento por grupo, com id derivado do nome;
+//  - ler um grupo exige saber o id (não dá para listar todos os grupos);
+//  - gravar exige o formato exato (versaoDados 1) e tamanhos máximos; ninguém apaga pelo app.
+// Formato: { nome, ligacoes: ["M1:P01", ...], confirmadas: ["M1", ...], versaoDados: 1, atualizadoEm }.
+// Publicação: workflow .github/workflows/regras-firestore.yml (merge na main).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function idValido(id) {
+      return id.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && id.size() <= 60;
+    }
+
+    function grupoValido(d) {
+      return d.keys().hasOnly(['nome', 'ligacoes', 'confirmadas', 'versaoDados', 'atualizadoEm'])
+        && d.keys().hasAll(['nome', 'ligacoes', 'confirmadas', 'versaoDados', 'atualizadoEm'])
+        && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 60
+        && d.ligacoes is list && d.ligacoes.size() <= 650
+        && d.confirmadas is list && d.confirmadas.size() <= 26
+        && d.versaoDados == 1
+        && d.atualizadoEm == request.time;
+    }
+
+    match /grupos/{grupoId} {
+      allow get: if idValido(grupoId);
+      allow create, update: if idValido(grupoId) && grupoValido(request.resource.data);
+      allow list, delete: if false;
+    }
+
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}
