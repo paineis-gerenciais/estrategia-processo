@@ -1,4 +1,4 @@
-// Jornada completa no navegador (modo demonstração), no computador (1366 px) e no celular (390 px).
+// Jornada completa no navegador (modo demonstração, com config.js de demonstração servido pelo teste), no computador (1366 px) e no celular (390 px).
 // Uso: npm run test:e2e   (precisa do Playwright com Chromium instalado na máquina; não roda na CI).
 // Capturas: defina CAPTURAS=<pasta> para salvar uma imagem de cada etapa.
 import { createServer } from "node:http";
@@ -14,6 +14,8 @@ const RAIZ = process.cwd();
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
 const servidor = createServer(async (req, res) => {
   const caminho = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+  // Nunca o banco de produção: a jornada roda sempre em modo demonstração.
+  if (caminho === "/config.js") { res.writeHead(200, { "content-type": TIPOS[".js"] }); return res.end('window.EP_CONFIG = { firebase: null, colecao: "grupos" };'); }
   try {
     const arquivo = join(RAIZ, caminho.endsWith("/") ? caminho + "index.html" : caminho);
     const corpo = await readFile(arquivo);

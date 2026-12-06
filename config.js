@@ -1,7 +1,14 @@
-/* Configuração desta instalação. Não é segredo: no Firebase, quem protege os dados são as regras (firestore.rules).
-   Enquanto "firebase" for null, o painel roda em modo demonstração e salva só no navegador.
-   Para ligar o banco, siga o IMPLANTACAO.md e troque null pelo bloco do console do Firebase (modelo em config.exemplo.js). */
+/* Configuração desta instalação. Não é segredo: no Firebase, quem protege os dados são as regras (firestore.rules),
+   e a chave é restrita ao endereço https://paineis-gerenciais.github.io/* no Google Cloud Console.
+   Para voltar ao modo demonstração (salva só no navegador), troque o bloco "firebase" por null. */
 window.EP_CONFIG = {
-  firebase: null,
+  firebase: {
+    apiKey: "AIzaSyAeuzAB88lIEB0lpTOKLfMiRo7gUhSpPBE",
+    authDomain: "estrategia-processo.firebaseapp.com",
+    projectId: "estrategia-processo",
+    storageBucket: "estrategia-processo.firebasestorage.app",
+    messagingSenderId: "359045615456",
+    appId: "1:359045615456:web:6d2cd8ce21c580a8a65805"
+  },
   colecao: "grupos"
 };

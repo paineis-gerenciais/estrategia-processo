@@ -39,7 +39,7 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 
 ## Dados e segurança
 
-- Firebase: projeto `estrategia-processo` (a criar). Sem configuração, **modo demonstração** (localStorage).
+- Firebase: projeto `estrategia-processo` (plano Spark, Firestore em southamerica-east1). Com `firebase: null` no `config.js`, **modo demonstração** (localStorage).
 - Coleção `grupos`, um documento por grupo, id = nome sem acento, minúsculo, com hífens (`js/logica.js`, `idGrupo`).
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.

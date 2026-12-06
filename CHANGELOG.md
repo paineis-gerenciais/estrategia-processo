@@ -4,7 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 
 ## [Não publicado]
 
-## [1.0.0] — a publicar
+## [1.0.1] — 2026-12-06
+
+### Alterado
+- Banco ligado: as respostas dos grupos passam a ser salvas no Firestore do projeto `estrategia-processo` (antes, modo demonstração).
+
+## [1.0.0] — 2026-12-06
 
 ### Adicionado
 - Atividade "Da estratégia ao processo" em 7 telas: instrução e nome do grupo, cadeia de valor, mapa estratégico, ligação de cada meta aos processos (diálogo com a cadeia e botão Confirmar), metas sem processo, processos sem meta e matriz de ligações (#1).
