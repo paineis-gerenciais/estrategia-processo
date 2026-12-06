@@ -25,7 +25,7 @@ Sem o Firebase, o site já funciona em **modo demonstração** (aviso amarelo no
 
 Recomendado, pela automação (vale para as próximas mudanças de regra):
 
-1. No Google Cloud Console do projeto: **IAM e administrador › Contas de serviço › Criar conta de serviço** → nome `github-regras` → papéis **Administrador de regras do Firebase** e **Administrador de índices do Cloud Datastore** → concluir → na conta, **Chaves › Adicionar chave › JSON** (baixa um arquivo).
+1. No Google Cloud Console do projeto: **IAM e administrador › Contas de serviço › Criar conta de serviço** → nome `github-regras` → papéis **Administrador de regras do Firebase**, **Administrador de índices do Cloud Datastore** e **Consumidor do Service Usage** (o último deixa a ferramenta conferir se a API está ativa) → concluir → na conta, **Chaves › Adicionar chave › JSON** (baixa um arquivo).
 2. No GitHub, **Settings › Secrets and variables › Actions**:
    - aba **Secrets**: `FIREBASE_SERVICE_ACCOUNT` = conteúdo inteiro do arquivo JSON (depois apague o arquivo do computador);
    - aba **Variables**: `FIREBASE_PROJECT_ID` = `estrategia-processo`.
