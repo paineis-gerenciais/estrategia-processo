@@ -4,10 +4,10 @@ Atividade em grupo: ligar as **26 metas do mapa estratégico** do CBMMT (PECBM-M
 
 Para cada meta, o grupo marca os processos que contribuem diretamente para ela. No fim, o painel mostra as metas sem processo, os processos (e macroprocessos) sem meta e a matriz com todas as ligações.
 
-- **Site:** https://paineis-gerenciais.github.io/estrategia-processo/ (depois de ativado o GitHub Pages; ver `IMPLANTACAO.md`)
+- **Site:** https://paineis-gerenciais.github.io/estrategia-processo/
 - **Demanda:** [#1](https://github.com/paineis-gerenciais/estrategia-processo/issues/1)
 - **Padrão:** `paineis-gerenciais/padroes`. Perfil **P3 (público)**, hospedagem **GitHub Pages**, painel sem build.
-- **Estado:** v1.0.0 em revisão (PR em rascunho). O Firebase ainda não foi criado: até lá, o painel roda em **modo demonstração**, que salva só no navegador.
+- **Estado:** v1.0.0 no ar desde 2026-12-06; regras do Firestore publicadas pelo workflow. A v1.0.1 liga o banco (projeto Firebase `estrategia-processo`).
 
 ## As 7 telas
 
