@@ -4,6 +4,17 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 
 ## [Não publicado]
 
+## [1.1.0] — 2026-12-06
+
+### Adicionado
+- Segundo painel, **"Do escopo à avaliação"**, na subpasta `escopo-avaliacao/` (#5). Os grupos escrevem a proposta de um projeto (escopo, cronograma e riscos), o facilitador sorteia e cada grupo avalia a proposta de outro.
+- Tela do facilitador (link "Sou o facilitador" na introdução). Mostra o andamento em tempo real, sorteia (e depois só os atrasados), mostra cada dupla, exporta PDF (uma página por proposta) e começa uma nova rodada sem apagar nada.
+- Coleções `escopo` e `escopoRodadas` no mesmo Firestore, com regras próprias. O texto trava depois de "Concluído", cada proposta tem um avaliador só e ninguém avalia a própria proposta. Testes no emulador.
+- Testes: lógica do sorteio, regras, jornada no navegador (1366 e 390 px, grupos e facilitador em abas) e gravação no emulador.
+
+### Alterado
+- `npm test`, `test:regras`, `test:e2e` e `test:e2e:firestore` passam a cobrir também o painel novo. A coleção `grupos` e o painel principal não mudam.
+
 ## [1.0.1] — 2026-12-06
 
 ### Alterado

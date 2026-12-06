@@ -47,6 +47,20 @@ Alternativa rápida, só para a primeira vez: **Firestore Database › Regras**,
 - Para recomeçar um grupo do zero, use outro nome. Apagar respostas só pelo console do Firebase (**Firestore Database › Dados**).
 - Sem internet, o painel continua e guarda neste navegador; ao confirmar de novo com internet, grava no banco.
 
+## Painel "Do escopo à avaliação" (`escopo-avaliacao/`)
+
+Usa o mesmo Firebase e o mesmo `config.js`; não há passo novo no console.
+
+1. Faça o merge do pull request. O workflow **regras** publica as regras novas (os dois painéis estão no mesmo `firestore.rules`) e o **publicar** põe o site no ar. Confira os dois verdes em **Actions**.
+2. Abra https://paineis-gerenciais.github.io/estrategia-processo/escopo-avaliacao/ e veja o aviso verde **"Respostas salvas no banco"**.
+3. Teste com dois aparelhos: entrem como `teste 1` e `teste 2`, preencham e concluam a parte 1. Num terceiro, clique em **Sou o facilitador** e em **Sortear**. Os dois aparelhos devem ir sozinhos para a parte 2. No fim, use **Nova rodada** para limpar a lista.
+
+No dia:
+- Abra a tela do facilitador no computador do projetor antes de os grupos entrarem. Se a turma anterior ainda aparece na lista, use **Nova rodada**.
+- Espere a maioria concluir a parte 1 antes de sortear. Quem concluir depois entra no **Sortear atrasados**, que precisa de pelo menos 2 grupos.
+- Para guardar as respostas, use **Exportar PDF** (escolha "Salvar como PDF" na janela de impressão).
+- Os dados de cada rodada ficam em `escopoRodadas/<rodada>` no console. Para apagar, só por lá.
+
 ## Depois da atividade
 
 - Exporte ou anote o que quiser guardar e apague os documentos da coleção `grupos` no console (**Firestore Database › Dados**).

@@ -102,6 +102,127 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
+    // ======================================================================================================
+    // Painel "Do escopo à avaliação" (pasta escopo-avaliacao/, issue #5). Sem login, risco aceito pelo Daniel
+    // em 2026-12-06: quem tem o link vê os grupos da rodada atual e as respostas deles e pode sortear.
+    // Estas regras limitam o resto:
+    //  - escopo/atual guarda só o id da rodada em uso e o da anterior ("nova rodada" troca o id; nada é apagado);
+    //    criar exige anterior == null e trocar exige anterior == rodada atual, então duas criações ou duas trocas
+    //    ao mesmo tempo valem uma vez só;
+    //  - grupo: formato exato, textos de no máximo 3000 caracteres, nome fixo, e o texto trava depois de "Concluído";
+    //  - a parte 2 só é escrita por quem já tem par sorteado;
+    //  - sorteio: pares/{avaliador} e alvos/{alvo} nascem juntos e nunca mudam, então cada proposta tem um avaliador
+    //    só, cada grupo avalia uma proposta só, ninguém avalia a própria e os dois já concluíram a parte 1;
+    //  - ninguém apaga pelo app; o resto do banco continua fechado.
+    // Formatos: escopo-avaliacao/js/armazenamento.js. Testes: testes/regras/escopo.test.mjs.
+    // ======================================================================================================
+    function rodadaValida(r) {
+      return r is string && r.matches('^r[a-z0-9]{6,30}$');
+    }
+    function textoOk(t) {
+      return t is string && t.size() <= 3000;
+    }
+    function cheio(t) {
+      return t.matches('(?s).*\\S.*');
+    }
+    function parte1Ok(p) {
+      return p is map && p.keys().hasOnly(['escopo', 'cronograma', 'riscos']) && p.keys().hasAll(['escopo', 'cronograma', 'riscos'])
+        && textoOk(p.escopo) && textoOk(p.cronograma) && textoOk(p.riscos);
+    }
+    function parte2Ok(p) {
+      return p is map && p.keys().hasOnly(['ambiguo', 'cronograma', 'risco']) && p.keys().hasAll(['ambiguo', 'cronograma', 'risco'])
+        && textoOk(p.ambiguo) && textoOk(p.cronograma) && textoOk(p.risco);
+    }
+    function parte1Cheia(p) { return cheio(p.escopo) && cheio(p.cronograma) && cheio(p.riscos); }
+    function parte2Cheia(p) { return cheio(p.ambiguo) && cheio(p.cronograma) && cheio(p.risco); }
+    function parte2Vazia(p) { return p.ambiguo == '' && p.cronograma == '' && p.risco == ''; }
+    function rodadaAtual() {
+      return get(/databases/$(database)/documents/escopo/atual).data.rodada;
+    }
+
+    function grupoEscopoOk(d) {
+      return d.keys().hasOnly(['nome', 'parte1', 'parte1Concluida', 'parte2', 'parte2Concluida', 'versaoDados', 'atualizadoEm'])
+        && d.keys().hasAll(['nome', 'parte1', 'parte1Concluida', 'parte2', 'parte2Concluida', 'versaoDados', 'atualizadoEm'])
+        && d.nome is string && d.nome.size() >= 1 && d.nome.size() <= 60
+        && parte1Ok(d.parte1) && parte2Ok(d.parte2)
+        && d.parte1Concluida is bool && d.parte2Concluida is bool
+        && (!d.parte1Concluida || parte1Cheia(d.parte1))
+        && (!d.parte2Concluida || (d.parte1Concluida && parte2Cheia(d.parte2)))
+        && d.versaoDados == 1
+        && d.atualizadoEm == request.time;
+    }
+
+    match /escopo/atual {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasOnly(['rodada', 'anterior', 'versaoDados', 'atualizadoEm'])
+        && request.resource.data.keys().hasAll(['rodada', 'anterior', 'versaoDados', 'atualizadoEm'])
+        && rodadaValida(request.resource.data.rodada)
+        && request.resource.data.anterior == null
+        && request.resource.data.versaoDados == 1
+        && request.resource.data.atualizadoEm == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['rodada', 'anterior', 'versaoDados', 'atualizadoEm'])
+        && request.resource.data.keys().hasAll(['rodada', 'anterior', 'versaoDados', 'atualizadoEm'])
+        && rodadaValida(request.resource.data.rodada)
+        && request.resource.data.anterior == resource.data.rodada
+        && request.resource.data.rodada != resource.data.rodada
+        && request.resource.data.versaoDados == 1
+        && request.resource.data.atualizadoEm == request.time;
+      allow list, delete: if false;
+    }
+
+    match /escopoRodadas/{rodada}/grupos/{grupoId} {
+      // A tela do facilitador lista os grupos da rodada (risco aceito).
+      allow get, list: if rodadaValida(rodada);
+      // Grupo novo só na rodada em uso, sem nada concluído.
+      allow create: if rodadaValida(rodada) && idValido(grupoId) && rodada == rodadaAtual()
+        && grupoEscopoOk(request.resource.data)
+        && request.resource.data.parte1Concluida == false
+        && request.resource.data.parte2Concluida == false
+        && parte2Vazia(request.resource.data.parte2);
+      allow update: if rodadaValida(rodada) && idValido(grupoId)
+        && grupoEscopoOk(request.resource.data)
+        && request.resource.data.nome == resource.data.nome
+        // depois de concluída, a parte 1 não muda nem "desconclui"
+        && (!resource.data.parte1Concluida
+            || (request.resource.data.parte1Concluida == true && request.resource.data.parte1 == resource.data.parte1))
+        // depois de concluída, a parte 2 não muda nem "desconclui"
+        && (!resource.data.parte2Concluida
+            || (request.resource.data.parte2Concluida == true && request.resource.data.parte2 == resource.data.parte2))
+        // a parte 2 só sai do vazio se o grupo já tem par sorteado
+        && (request.resource.data.parte2 == resource.data.parte2
+            || exists(/databases/$(database)/documents/escopoRodadas/$(rodada)/pares/$(grupoId)));
+      allow delete: if false;
+    }
+
+    function grupoConcluiuParte1(rodada, id) {
+      let caminho = /databases/$(database)/documents/escopoRodadas/$(rodada)/grupos/$(id);
+      return exists(caminho) && get(caminho).data.parte1Concluida == true;
+    }
+
+    match /escopoRodadas/{rodada}/pares/{avaliador} {
+      allow get, list: if rodadaValida(rodada);
+      allow create: if rodadaValida(rodada) && idValido(avaliador) && rodada == rodadaAtual()
+        && request.resource.data.keys().hasOnly(['alvo', 'criadoEm']) && request.resource.data.keys().hasAll(['alvo', 'criadoEm'])
+        && request.resource.data.alvo is string && idValido(request.resource.data.alvo)
+        && request.resource.data.alvo != avaliador
+        && request.resource.data.criadoEm == request.time
+        && grupoConcluiuParte1(rodada, avaliador)
+        && grupoConcluiuParte1(rodada, request.resource.data.alvo)
+        // o espelho alvos/{alvo} nasce no mesmo lote e aponta de volta para este avaliador
+        && getAfter(/databases/$(database)/documents/escopoRodadas/$(rodada)/alvos/$(request.resource.data.alvo)).data.avaliador == avaliador;
+      allow update, delete: if false;
+    }
+
+    match /escopoRodadas/{rodada}/alvos/{alvo} {
+      allow get, list: if rodadaValida(rodada);
+      allow create: if rodadaValida(rodada) && idValido(alvo)
+        && request.resource.data.keys().hasOnly(['avaliador', 'criadoEm']) && request.resource.data.keys().hasAll(['avaliador', 'criadoEm'])
+        && request.resource.data.avaliador is string && idValido(request.resource.data.avaliador)
+        && request.resource.data.criadoEm == request.time
+        && getAfter(/databases/$(database)/documents/escopoRodadas/$(rodada)/pares/$(request.resource.data.avaliador)).data.alvo == alvo;
+      allow update, delete: if false;
+    }
+
     match /{documento=**} {
       allow read, write: if false;
     }

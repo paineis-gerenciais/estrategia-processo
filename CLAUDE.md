@@ -7,16 +7,18 @@ Este painel segue o perfil **P3 (público)** e é hospedado em **GitHub Pages**.
 
 Atividade de sala para grupos de 5: ligar as 26 metas do mapa estratégico do CBMMT aos 25 processos da cadeia de valor, e ver as metas sem processo, os processos sem meta e a matriz de ligações. Demanda: issue #1.
 
-Site: https://paineis-gerenciais.github.io/estrategia-processo/
+Segundo painel, na subpasta `escopo-avaliacao/`: **"Do escopo à avaliação"** (issue #5). Cada grupo escreve a proposta de um projeto (escopo, cronograma e riscos). O facilitador sorteia, e cada grupo avalia a proposta de outro. Usa o mesmo Firebase e o mesmo `config.js`, com coleções próprias.
+
+Site: https://paineis-gerenciais.github.io/estrategia-processo/ (e `/escopo-avaliacao/`)
 Repositório: este (público). Botão no menu: repositório `menu`.
 
 ## Comandos
 
 ```bash
 npm ci                      # dependências (só de desenvolvimento)
-npm test                    # sintaxe + lógica (testes/logica.test.mjs) + integridade do SDK (obrigatório verde)
+npm test                    # sintaxe + lógica dos dois painéis (testes/logica.test.mjs, testes/escopo-logica.test.mjs) + SDK (obrigatório verde)
 npm run test:regras         # regras do Firestore no emulador (precisa de Java)
-npm run test:e2e            # jornada completa no navegador, 1366 e 390 px (Playwright com Chromium; local)
+npm run test:e2e            # jornadas dos dois painéis no navegador, 1366 e 390 px (Playwright com Chromium; local)
 npm run test:e2e:firestore  # navegador gravando e lendo no emulador (Java + Playwright; local)
 npm run build               # gera dist/ (o que vai ao ar)
 ```
@@ -30,6 +32,11 @@ npm run build               # gera dist/ (o que vai ao ar)
 | `js/armazenamento.js`, `vendor/` | `npm test`, `npm run test:e2e`, `npm run test:e2e:firestore` |
 | `firestore.rules` | `npm run test:regras`, `npm run test:e2e:firestore` |
 | `.github/workflows/`, `montar.mjs` | validar o YAML, `npm run build` |
+| `escopo-avaliacao/js/logica.js` | `npm test` e `node testes/e2e/escopo-jornada.mjs` |
+| `escopo-avaliacao/index.html`, `escopo-avaliacao/css/`, `escopo-avaliacao/js/app.js` | `npm test`, `node testes/e2e/escopo-jornada.mjs` (com `CAPTURAS=<pasta>`) |
+| `escopo-avaliacao/js/armazenamento.js` | `npm test`, `node testes/e2e/escopo-jornada.mjs`, `npm run test:e2e:firestore` |
+
+As regras dos dois painéis ficam num arquivo só (`firestore.rules`): o Firebase guarda um arquivo de regras por projeto, e cada publicação substitui o arquivo inteiro. Não publique regras deste projeto a partir de outro repositório.
 
 ## Publicação
 
@@ -44,6 +51,11 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
 - **Sem login, risco aceito pelo Daniel em 2026-12-06 (issue #1):** quem sabe o nome de um grupo vê e altera as respostas dele.
   As regras impedem listar grupos, apagar, trocar o nome, campos extras e valores desconhecidos ou repetidos nas listas (documento de no máximo ~8 KB).
+- **"Do escopo à avaliação"** (`escopo-avaliacao/js/armazenamento.js` descreve os formatos):
+  `escopo/atual` (rodada em uso e a anterior), `escopoRodadas/{rodada}/grupos/{id}` (parte 1, parte 2 e se cada uma foi concluída),
+  `escopoRodadas/{rodada}/pares/{avaliador}` e `.../alvos/{alvo}` (sorteio, gravados juntos em lotes de 4 pares por causa do limite de consultas das regras).
+- **Sem login no painel novo, risco aceito pelo Daniel em 2026-12-06 (issue #5):** quem tem o link abre a tela do facilitador, vê os grupos da rodada atual e as respostas deles e pode sortear.
+  As regras impedem: texto acima de 3000 caracteres por campo, mudança depois de "Concluído", parte 2 sem par sorteado, autoavaliação, segundo avaliador, apagar e criar grupo em rodada antiga. "Nova rodada" não apaga nada.
 - Permissões de verdade ficam em `firestore.rules` (esconder na tela não protege).
 - Texto do usuário sempre por `textContent` (nunca `innerHTML`).
 - O SDK do Firebase é servido de `vendor/` (sem CDN). Mesma versão das devDependencies.

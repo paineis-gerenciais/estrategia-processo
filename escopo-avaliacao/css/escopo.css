@@ -1,0 +1,102 @@
+/* Do escopo à avaliação — complementa ../css/estilo.css (mesmas cores e componentes do painel principal).
+   Faixas pretas e caixa rosada como nos slides da atividade. */
+:root { --rosa: #fbe6e7; --preto: #141414; }
+
+/* introdução */
+.nota-ilustrativa { color: var(--texto-suave); font-style: italic; font-size: .92rem; margin: 4px 0 12px; }
+.caixa-projeto { background: var(--rosa); border-radius: var(--raio); padding: 16px 20px; margin-bottom: 20px; }
+.caixa-projeto h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 6px; }
+.caixa-projeto p { font-size: 1.08rem; color: #3a3a3a; }
+.faixa-parte { background: var(--preto); color: #fff; font-size: 1.05rem; font-weight: 700; padding: 9px 16px; border-radius: 8px; }
+.faixa-larga { font-size: 1.15rem; margin-bottom: 8px; }
+.faixa-clara { background: var(--cartao); color: var(--texto); border: 1px solid var(--linha); }
+.bloco-parte .faixa-parte { margin-bottom: 0; border-radius: 8px 8px 0 0; }
+.lista-parte { background: #fff; border: 2px solid var(--preto); border-top: 0; border-radius: 0 0 10px 10px; margin: 0; padding: 14px 18px 14px 2.2em; font-size: 1.05rem; }
+.lista-parte li { margin-bottom: 8px; }
+.lista-parte li:last-child { margin-bottom: 0; }
+.bloco-parte-unico { max-width: 760px; margin-top: 14px; }
+.rodape-intro { margin-top: 28px; text-align: right; }
+.link-discreto { color: var(--texto-suave); font-size: .82rem; }
+.sorteado { font-size: 1.15rem; margin: 14px 0 4px; }
+.chip-facilitador { background: var(--preto); color: #fff; }
+
+/* campos das partes */
+.campos { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+.campo-titulo { display: block; font-weight: 700; font-size: 1.05rem; }
+.campo-ajuda { color: var(--texto-suave); font-size: .9rem; margin-bottom: 6px; }
+.campo textarea { width: 100%; min-height: 140px; resize: vertical; font: inherit; font-size: 1rem; line-height: 1.45; padding: 10px 12px; border: 1px solid #f1c5c7; border-radius: 8px; background: #fff; }
+.campo textarea:focus-visible { border-color: var(--azul-escuro); }
+.campo textarea[readonly] { background: var(--cartao); border-color: var(--linha); color: #2a2a2a; }
+.aviso-travado { background: #e3f3e8; color: var(--verde); font-weight: 700; border-radius: 10px; padding: 10px 14px; margin: 10px 0 0; }
+
+/* "Concluído" no canto inferior esquerdo */
+.barra-concluir { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 20px; }
+.barra-concluir .botao { min-width: 160px; }
+.barra-concluir .erro { color: var(--vermelho-escuro); font-weight: 600; font-size: .92rem; }
+
+/* espera */
+.espera { max-width: 640px; margin: 30px auto; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 30px 26px; }
+.espera-icone { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--cartao); border-top-color: var(--vermelho); animation: girar 1.2s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* parte 2 lado a lado (e diálogo/PDF do facilitador) */
+.lado-a-lado { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: 12px; }
+.coluna { min-width: 0; }
+.leitura { margin-top: 12px; }
+.leitura-item { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.leitura-item h4 { font-size: .95rem; margin-bottom: 4px; }
+.texto-livre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.texto-livre.vazio { color: var(--texto-suave); font-style: italic; }
+.coluna > .leitura-item:first-of-type { margin-top: 12px; }
+
+/* facilitador */
+.facil-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.facil-sorteio { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.facil-sorteio .botao { min-width: 190px; }
+.facil-sorteio .botao:disabled { cursor: not-allowed; }
+#erro-facil { color: var(--vermelho-escuro); font-weight: 600; min-height: 1.3em; margin-bottom: 8px; }
+.tabela-rolagem { position: relative; overflow-x: auto; background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); }
+.tabela-grupos { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tabela-grupos th, .tabela-grupos td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e8e8e8; vertical-align: middle; }
+.tabela-grupos thead th { background: var(--cartao); font-size: .85rem; color: var(--texto-suave); }
+.tabela-grupos tbody th { font-weight: 700; }
+.tabela-grupos tbody tr:last-child th, .tabela-grupos tbody tr:last-child td { border-bottom: 0; }
+.vazio { padding: 16px; color: var(--texto-suave); }
+.situacao { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.s-parte1 { background: #ececec; color: var(--texto-suave); }
+.s-aguardando { background: #fff0d4; color: #7a4f00; }
+.s-parte2 { background: var(--azul-claro); color: var(--azul-escuro); }
+.s-concluida { background: #e3f3e8; color: var(--verde); }
+.botao-pequeno { min-height: 36px; padding: 6px 14px; font-size: .9rem; }
+.botao-pequeno:disabled { cursor: not-allowed; }
+.facil-acoes { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.facil-acoes .espaco { flex: 1; }
+#dlg-dupla .dlg-corpo .lado-a-lado { margin-top: 0; }
+.dlg-aviso { width: min(460px, calc(100vw - 24px)); }
+
+/* só na impressão (Exportar PDF) */
+.impressao { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff; }
+  body > *:not(.impressao) { display: none !important; }
+  .impressao { display: block; }
+  .pagina { break-after: page; page-break-after: always; }
+  .pagina:last-child { break-after: auto; page-break-after: auto; }
+  .pagina h2 { font-size: 1.3rem; margin: 4px 0 2px; }
+  .pagina-topo { color: var(--texto-suave); font-size: .75rem; border-bottom: 3px solid var(--vermelho); padding-bottom: 4px; }
+  .pagina .lado-a-lado { gap: 12px; }
+  .pagina .leitura-item { break-inside: avoid; padding: 6px 10px; font-size: .85rem; }
+  .pagina .faixa-parte { font-size: .9rem; padding: 5px 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (max-width: 900px) {
+  .lado-a-lado { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .caixa-projeto p, .lista-parte { font-size: 1rem; }
+  .facil-cabecalho, .facil-sorteio { flex-direction: column; align-items: stretch; }
+  .facil-sorteio .botao, .barra-concluir .botao { width: 100%; }
+  .rodape-intro { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .espera-icone { animation: none; } }

@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "build": "node montar.mjs",
-    "test": "node testes/sintaxe.mjs && node --test testes/logica.test.mjs testes/vendor.test.mjs",
-    "test:e2e": "node testes/e2e/jornada.mjs",
-    "test:regras": "firebase emulators:exec --only firestore --project demo-estrategia-processo \"node --test testes/regras/regras.test.mjs\"",
-    "test:e2e:firestore": "firebase emulators:exec --only firestore --project demo-estrategia-processo \"node testes/e2e/firestore.mjs\""
+    "test": "node testes/sintaxe.mjs && node --test testes/logica.test.mjs testes/escopo-logica.test.mjs testes/vendor.test.mjs",
+    "test:e2e": "node testes/e2e/jornada.mjs && node testes/e2e/escopo-jornada.mjs",
+    "test:regras": "firebase emulators:exec --only firestore --project demo-estrategia-processo \"node --test testes/regras/regras.test.mjs testes/regras/escopo.test.mjs\"",
+    "test:e2e:firestore": "firebase emulators:exec --only firestore --project demo-estrategia-processo \"node testes/e2e/firestore.mjs && node testes/e2e/escopo-firestore.mjs\""
   },
   "description": "Painel 'Da estratégia ao processo'. O site não usa npm; as devDependencies servem só para testar as regras do Firestore no emulador.",
   "devDependencies": {

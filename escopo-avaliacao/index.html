@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do escopo à avaliação</title>
+<meta name="description" content="Atividade: cada grupo propõe o escopo, o cronograma e os riscos de um projeto, e outro grupo, sorteado, avalia a proposta.">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/estilo.css">
+<link rel="stylesheet" href="css/escopo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-linha">
+    <div class="topo-titulo">
+      <h1>Do escopo à avaliação</h1>
+      <p class="topo-sub">Proposta de projeto e avaliação entre grupos · Corpo de Bombeiros Militar de Mato Grosso</p>
+    </div>
+    <div class="logos">
+      <img class="logo-esquerda" src="../logo-esquerda.png" alt="Corpo de Bombeiros Militar de Mato Grosso" onerror="this.style.visibility='hidden'">
+      <span class="logo-divisor" aria-hidden="true"></span>
+      <img class="logo-direita" src="../logo-direita.png" alt="Fundação Dom Cabral" onerror="this.style.visibility='hidden'">
+    </div>
+  </div>
+  <div class="topo-estado">
+    <span id="grupo-atual" class="chip" hidden></span>
+    <button id="btn-trocar" class="link" type="button" hidden>Trocar de grupo</button>
+    <span id="chip-facilitador" class="chip chip-facilitador" hidden>Facilitador</span>
+    <span id="modo" class="chip chip-modo"></span>
+    <span id="salvamento" class="salvamento" role="status" aria-live="polite"></span>
+  </div>
+  <nav class="etapas" id="nav-etapas" aria-label="Etapas da atividade">
+    <ol id="etapas"></ol>
+  </nav>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+  <!-- ===================== 1 · introdução ===================== -->
+  <section class="tela" data-etapa="1" aria-labelledby="t1">
+    <div class="instrucao">
+      <h2 id="t1" class="titulo-slide">Atividade</h2>
+      <p class="nota-ilustrativa">Situação ilustrativa. Não descreve unidade real do CBMMT.</p>
+      <div class="caixa-projeto">
+        <h3>O projeto</h3>
+        <p>O CBMMT decidiu montar uma base de resposta temporária para a temporada de incêndios em vegetação, em uma região de maior incidência (Meta 5). A diretoria definiu um prazo de 10 meses e um orçamento fechado, mas não detalhou requisitos, equipe necessária ou fornecedores.</p>
+      </div>
+      <div class="instrucao-colunas">
+        <div class="bloco-parte">
+          <h3 class="faixa-parte">Parte 1 · Papel: gerente do projeto</h3>
+          <ul class="lista-parte">
+            <li>Tempo: 20 minutos.</li>
+            <li>Preencham o template com escopo resumido, cronograma resumido e ao menos 3 riscos.</li>
+            <li>Sejam específicos o bastante para que outro grupo consiga avaliar a proposta sem precisar perguntar nada a vocês.</li>
+          </ul>
+        </div>
+        <form id="form-grupo" class="cartao form-grupo" novalidate>
+          <h3><label for="nome-grupo">Nome do grupo</label></h3>
+          <p class="ajuda" id="ajuda-grupo">Ex.: Grupo 3. Não usem nomes de pessoas. Com o mesmo nome, o grupo retoma de onde parou.</p>
+          <input id="nome-grupo" name="nome" type="text" maxlength="60" autocomplete="off" required aria-describedby="ajuda-grupo erro-grupo">
+          <p class="erro" id="erro-grupo" role="alert"></p>
+          <button class="botao botao-primario" type="submit" id="btn-comecar">Começar</button>
+        </form>
+      </div>
+      <p class="rodape-intro"><button class="link link-discreto" type="button" id="btn-facilitador">Sou o facilitador</button></p>
+    </div>
+  </section>
+
+  <!-- ===================== 2 · parte 1 ===================== -->
+  <section class="tela" data-etapa="2" aria-labelledby="t2" hidden>
+    <h2 id="t2" class="faixa-parte faixa-larga">Parte 1 · Como dono do projeto</h2>
+    <p class="ajuda-tela">Tempo: 20 minutos. Sejam específicos o bastante para que outro grupo consiga avaliar a proposta sem precisar perguntar nada a vocês. O texto é salvo sozinho enquanto vocês digitam.</p>
+    <p class="aviso-travado" id="aviso-parte1" hidden>Parte 1 concluída. O texto não pode mais ser alterado.</p>
+    <div class="campos">
+      <div class="campo">
+        <label class="campo-titulo" for="p1-escopo">Escopo resumido</label>
+        <p class="campo-ajuda" id="p1-escopo-ajuda">O que está dentro e fora do projeto?</p>
+        <textarea id="p1-escopo" data-parte="1" data-campo="escopo" rows="6" maxlength="3000" aria-describedby="p1-escopo-ajuda"></textarea>
+      </div>
+      <div class="campo">
+        <label class="campo-titulo" for="p1-cronograma">Cronograma resumido</label>
+        <p class="campo-ajuda" id="p1-cronograma-ajuda">Principais marcos e prazos.</p>
+        <textarea id="p1-cronograma" data-parte="1" data-campo="cronograma" rows="6" maxlength="3000" aria-describedby="p1-cronograma-ajuda"></textarea>
+      </div>
+      <div class="campo">
+        <label class="campo-titulo" for="p1-riscos">Principais riscos</label>
+        <p class="campo-ajuda" id="p1-riscos-ajuda">Pelo menos 3 riscos já visíveis.</p>
+        <textarea id="p1-riscos" data-parte="1" data-campo="riscos" rows="6" maxlength="3000" aria-describedby="p1-riscos-ajuda"></textarea>
+      </div>
+    </div>
+    <div class="barra-concluir" id="barra-parte1">
+      <button class="botao botao-primario" type="button" id="btn-concluir-1">Concluído</button>
+      <p class="erro" id="erro-parte1" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- ===================== 3 · aguardando o sorteio ===================== -->
+  <section class="tela" data-etapa="3" aria-labelledby="t3" hidden>
+    <div class="cartao espera">
+      <span class="espera-icone" aria-hidden="true"></span>
+      <h2 id="t3" class="titulo-tela">Parte 1 enviada</h2>
+      <p>Aguardem o sorteio do facilitador. Esta tela muda sozinha quando o grupo de vocês receber a proposta de outro grupo para avaliar.</p>
+      <p class="ajuda">Para rever o que vocês escreveram, use a etapa 2 no alto da tela.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 4 · instrução da parte 2 ===================== -->
+  <section class="tela" data-etapa="4" aria-labelledby="t4" hidden>
+    <div class="instrucao">
+      <h2 id="t4" class="titulo-slide">Parte 2</h2>
+      <p class="sorteado">Vocês vão avaliar a proposta de: <strong id="nome-alvo-instrucao"></strong></p>
+      <div class="bloco-parte bloco-parte-unico">
+        <h3 class="faixa-parte">Parte 2 · Papel: escritório de projetos</h3>
+        <ul class="lista-parte">
+          <li>Tempo: 15 minutos. O painel sorteou para vocês o template preenchido por outro grupo.</li>
+          <li>Leiam a proposta recebida como se fossem assumir a execução dela amanhã.</li>
+          <li>Apontem o que está ambíguo no escopo, o que o cronograma provavelmente ignorou e um risco que passou despercebido.</li>
+        </ul>
+      </div>
+      <div class="navegacao">
+        <button class="botao botao-primario" type="button" id="btn-avancar-parte2">Avançar →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 5 · parte 2 ===================== -->
+  <section class="tela" data-etapa="5" aria-labelledby="t5" hidden>
+    <h2 id="t5" class="sr-only">Parte 2</h2>
+    <p class="aviso-travado" id="aviso-parte2" hidden>Parte 2 concluída. Obrigado! O texto não pode mais ser alterado.</p>
+    <div class="lado-a-lado">
+      <div class="coluna">
+        <h3 class="faixa-parte faixa-clara">Proposta de: <span id="nome-alvo"></span></h3>
+        <div class="leitura" id="proposta-alvo"></div>
+      </div>
+      <div class="coluna">
+        <h3 class="faixa-parte">Parte 2 · Como gerente (avaliando o grupo parceiro)</h3>
+        <div class="campos">
+          <div class="campo">
+            <label class="campo-titulo" for="p2-ambiguo">O que está ambíguo no escopo?</label>
+            <p class="campo-ajuda" id="p2-ambiguo-ajuda">O que vocês pediriam para esclarecer antes de aceitar o projeto?</p>
+            <textarea id="p2-ambiguo" data-parte="2" data-campo="ambiguo" rows="6" maxlength="3000" aria-describedby="p2-ambiguo-ajuda"></textarea>
+          </div>
+          <div class="campo">
+            <label class="campo-titulo" for="p2-cronograma">O cronograma é factível?</label>
+            <p class="campo-ajuda" id="p2-cronograma-ajuda">Que dependências foram ignoradas e quais prazos foram subestimados?</p>
+            <textarea id="p2-cronograma" data-parte="2" data-campo="cronograma" rows="6" maxlength="3000" aria-describedby="p2-cronograma-ajuda"></textarea>
+          </div>
+          <div class="campo">
+            <label class="campo-titulo" for="p2-risco">Que risco não foi identificado?</label>
+            <p class="campo-ajuda" id="p2-risco-ajuda">O que o grupo dono do projeto não viu?</p>
+            <textarea id="p2-risco" data-parte="2" data-campo="risco" rows="6" maxlength="3000" aria-describedby="p2-risco-ajuda"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="barra-concluir" id="barra-parte2">
+      <button class="botao botao-primario" type="button" id="btn-concluir-2">Concluído</button>
+      <p class="erro" id="erro-parte2" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- ===================== facilitador ===================== -->
+  <section class="tela" data-vista="facilitador" aria-labelledby="tf" hidden>
+    <div class="facil-cabecalho">
+      <div>
+        <h2 id="tf" class="titulo-tela">Tela do facilitador</h2>
+        <p class="ajuda">Atualiza sozinha. Mostra os grupos da rodada atual.</p>
+      </div>
+      <button class="link" type="button" id="btn-voltar-grupos">← Voltar para a tela dos grupos</button>
+    </div>
+    <div id="facil-resumo" class="resumo"></div>
+    <div class="cartao facil-sorteio">
+      <div>
+        <h3 id="sorteio-titulo">Sorteio da parte 2</h3>
+        <p class="ajuda" id="sorteio-texto"></p>
+      </div>
+      <button class="botao botao-primario" type="button" id="btn-sortear" disabled>Sortear</button>
+    </div>
+    <p class="erro" id="erro-facil" role="alert"></p>
+    <div class="tabela-rolagem">
+      <table class="tabela-grupos">
+        <caption class="sr-only">Andamento dos grupos</caption>
+        <thead><tr><th scope="col">Grupo</th><th scope="col">Situação</th><th scope="col">Avalia a proposta de</th><th scope="col">Proposta avaliada por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody id="facil-grupos"></tbody>
+      </table>
+      <p class="vazio" id="facil-vazio">Nenhum grupo entrou nesta rodada ainda.</p>
+    </div>
+    <div class="facil-acoes">
+      <button class="botao" type="button" id="btn-exportar">Exportar PDF</button>
+      <span class="espaco"></span>
+      <button class="link" type="button" id="btn-nova-rodada">Nova rodada</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg-concluir" class="dlg-aviso" aria-labelledby="dlg-concluir-titulo">
+  <h2 id="dlg-concluir-titulo">Concluir a parte <span id="dlg-concluir-parte"></span>?</h2>
+  <p id="dlg-concluir-texto">Depois de concluir, vocês não poderão mais mudar o texto.</p>
+  <div class="dlg-acoes">
+    <button class="botao" type="button" id="btn-concluir-nao">Voltar e revisar</button>
+    <button class="botao botao-primario" type="button" id="btn-concluir-sim">Concluir</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-sortear" class="dlg-aviso" aria-labelledby="dlg-sortear-titulo">
+  <h2 id="dlg-sortear-titulo">Sortear agora?</h2>
+  <p id="dlg-sortear-texto"></p>
+  <p class="ajuda">O sorteio não pode ser desfeito.</p>
+  <div class="dlg-acoes">
+    <button class="botao" type="button" id="btn-sortear-nao">Cancelar</button>
+    <button class="botao botao-primario" type="button" id="btn-sortear-sim">Sortear</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-nova-rodada" class="dlg-aviso" aria-labelledby="dlg-nova-rodada-titulo">
+  <h2 id="dlg-nova-rodada-titulo">Começar uma nova rodada?</h2>
+  <p>Os grupos desta rodada saem da lista e os nomes ficam livres para a próxima turma. Nada é apagado. Os grupos que ainda estiverem preenchendo continuam na rodada antiga.</p>
+  <div class="dlg-acoes">
+    <button class="botao" type="button" id="btn-rodada-nao">Cancelar</button>
+    <button class="botao botao-primario" type="button" id="btn-rodada-sim">Nova rodada</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-dupla" class="dlg-tela" aria-labelledby="dlg-dupla-titulo">
+  <div class="dlg-cabecalho">
+    <h2 id="dlg-dupla-titulo"></h2>
+    <p class="ajuda" id="dlg-dupla-sub"></p>
+  </div>
+  <div class="dlg-corpo" id="dlg-dupla-corpo"></div>
+  <div class="dlg-rodape">
+    <span class="espaco"></span>
+    <button class="botao" type="button" id="btn-dupla-fechar">Fechar</button>
+  </div>
+</dialog>
+
+<div id="impressao" class="impressao" aria-hidden="true"></div>
+
+<script src="../config.js"></script>
+<script src="js/logica.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

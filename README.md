@@ -19,6 +19,14 @@ Para cada meta, o grupo marca os processos que contribuem diretamente para ela. 
 6. **Processos sem meta**, em destaque na cadeia (e macroprocessos sem nenhum processo ligado).
 7. **Ligações:** matriz metas × processos.
 
+## Segundo painel: "Do escopo à avaliação"
+
+Na subpasta `escopo-avaliacao/` (https://paineis-gerenciais.github.io/estrategia-processo/escopo-avaliacao/), demanda [#5](https://github.com/paineis-gerenciais/estrategia-processo/issues/5).
+
+- **Grupos:** introdução e nome do grupo → **parte 1** (escopo resumido, cronograma resumido e principais riscos, com **Concluído** no canto inferior esquerdo) → espera pelo sorteio → instrução da parte 2 → **parte 2**, com a proposta do outro grupo ao lado (o que está ambíguo no escopo, se o cronograma é factível e que risco não foi identificado). Depois de concluída, cada parte fica travada.
+- **Facilitador** (link "Sou o facilitador" na introdução): andamento em tempo real, **Sortear** (ninguém avalia a própria proposta e cada proposta tem um avaliador só; depois do primeiro sorteio, só os atrasados, a partir de 2), cada dupla lado a lado, **Exportar PDF** e **Nova rodada**.
+- Mesmo Firebase e mesmo `config.js` do painel principal, com coleções próprias (`escopo` e `escopoRodadas`).
+
 ## Arquivos
 
 | Arquivo | O que é |
@@ -30,6 +38,7 @@ Para cada meta, o grupo marca os processos que contribuem diretamente para ela. 
 | `logo-esquerda.png`, `logo-direita.png` | Logos do cabeçalho: CBMMT e FDC (as mesmas do `cadeia-valor`) |
 | `favicon.svg`, `favicon-32.png` | Ícone dos Painéis Gerenciais (do `padroes`) |
 | `vendor/firebase/13.0.0/` | SDK do Firebase servido pelo próprio site (origem em `ORIGEM.json`) |
+| `escopo-avaliacao/` | Painel "Do escopo à avaliação" (usa `../css/estilo.css`, `../config.js`, `../vendor/` e as logos da raiz) |
 | `testes/` | Testes (ver `CLAUDE.md`) |
 
 Fontes dos dados: slide 2 (PECBM-MT 2022–2030, assinado em 29/05/2023, seção 5) e slide 3 (imagem da cadeia de valor CBM/MT) da apresentação da atividade.
