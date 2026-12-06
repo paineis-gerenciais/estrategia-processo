@@ -14,7 +14,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 ### Alterado
 - Tela 4 (ligar metas): sai o "a fazer" e o número de processos dos botões. Meta confirmada sem processo mostra ✓; confirmada com processo, ✓✓ (#4).
 - "Ver resultados" vai direto à tela 5, sem o aviso de metas pendentes (#4).
+- Tela 7 (Ligações, matriz) oculta para todos, grupos e facilitador: a tela 6 passa a ser a última. Chave `mostrarLigacoes` no `config.js` (`true` mostra de novo) (#4).
 - Regras do Firestore: a coleção `grupos` passa a permitir listar e apagar (tela do facilitador); `travas` só aceita `{ sessao, renovadaEm }` com data do servidor; listas limitadas a 200 documentos por leitura (#4).
+- Importar confere de novo, na hora de gravar, quem está em uso; exportar avisa quando a cópia chega ao limite de 200 grupos (#4).
 - Grupo apagado pelo facilitador não é recriado por uma gravação que ainda estava a caminho (#4).
 
 ## [1.0.1] — 2026-12-06

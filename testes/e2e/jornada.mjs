@@ -11,11 +11,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const RAIZ = process.cwd();
+let mostrarLigacoes = false; // como no config.js do site: tela 7 oculta; a última rodada liga a chave
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
 const servidor = createServer(async (req, res) => {
   const caminho = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   // Nunca o banco de produção: a jornada roda sempre em modo demonstração.
-  if (caminho === "/config.js") { res.writeHead(200, { "content-type": TIPOS[".js"] }); return res.end('window.EP_CONFIG = { firebase: null, colecao: "grupos" };'); }
+  if (caminho === "/config.js") { res.writeHead(200, { "content-type": TIPOS[".js"] }); return res.end(`window.EP_CONFIG = { firebase: null, colecao: "grupos", mostrarLigacoes: ${mostrarLigacoes} };`); }
   try {
     const arquivo = join(RAIZ, caminho.endsWith("/") ? caminho + "index.html" : caminho);
     const corpo = await readFile(arquivo);
@@ -31,7 +32,8 @@ if (CAPTURAS) await mkdir(CAPTURAS, { recursive: true });
 const navegador = await chromium.launch();
 let falhas = 0;
 
-async function jornada(nome, contexto) {
+async function jornada(nome, contexto, matriz = false) {
+  mostrarLigacoes = matriz;
   const pagina = await navegador.newPage(contexto);
   const erros = [];
   pagina.on("pageerror", (e) => erros.push(e.message));
@@ -47,7 +49,8 @@ async function jornada(nome, contexto) {
   await passo("etapa 1: instrução, modo demonstração e etapas travadas", async () => {
     assert.match(await pagina.locator("h2#t1").textContent(), /Atividade/);
     assert.match(await pagina.locator("#modo").textContent(), /demonstração/);
-    assert.equal(await pagina.locator(".etapa:disabled").count(), 6);
+    assert.equal(await pagina.locator(".etapa").count(), matriz ? 7 : 6);
+    assert.equal(await pagina.locator(".etapa:disabled").count(), matriz ? 6 : 5);
     assert.ok(await pagina.locator("img.logo-esquerda").evaluate((i) => i.complete && i.naturalWidth > 0));
     assert.ok(await pagina.locator("img.logo-direita").evaluate((i) => i.complete && i.naturalWidth > 0));
   });
@@ -146,7 +149,13 @@ async function jornada(nome, contexto) {
   });
   await foto("6-processos-sem-meta");
 
-  await passo("etapa 7: matriz com 5 ligações nos lugares certos", async () => {
+  if (!matriz) await passo("tela 7 oculta: a tela 6 é a última, sem botão de avançar", async () => {
+    assert.ok(await pagina.locator('section[data-etapa="6"]').isVisible());
+    assert.equal(await pagina.locator("#btn-avancar").isVisible(), false);
+    assert.equal(await pagina.locator(".etapa", { hasText: "Ligações" }).count(), 0);
+    assert.equal(await pagina.locator('section[data-etapa="7"]').isVisible(), false);
+  });
+  if (matriz) await passo("etapa 7: matriz com 5 ligações nos lugares certos", async () => {
     await pagina.click("#btn-avancar");
     assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
     for (const [m, p] of [["M1", "P08"], ["M1", "P14"], ["M2", "P01"], ["M2", "P02"], ["M5", "P02"]]) {
@@ -154,7 +163,7 @@ async function jornada(nome, contexto) {
     }
     assert.equal(await pagina.locator("#matriz td.geral").textContent(), "5");
   });
-  await foto("7-matriz");
+  if (matriz) await foto("7-matriz");
 
   await passo("recarregar retoma o grupo e as respostas", async () => {
     await pagina.reload();
@@ -190,8 +199,14 @@ async function jornada(nome, contexto) {
     assert.equal(await pagina.locator("#mapa-destaque .meta.destaque").count(), 23);
     assert.ok(await pagina.locator("#aviso-leitura.facilitador").isVisible());
     assert.match(await pagina.locator("#grupo-atual").textContent(), /só ver/);
-    await pagina.click('.etapa >> text="Ligações"');
-    assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
+    if (matriz) {
+      await pagina.click('.etapa >> text="Ligações"');
+      assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
+    } else {
+      assert.equal(await pagina.locator(".etapa", { hasText: "Ligações" }).count(), 0);
+      await pagina.click('.etapa >> text="Processos sem meta"');
+      assert.equal(await pagina.locator("#cadeia-destaque .processo.destaque").count(), 21);
+    }
   });
 
   await passo("facilitador: telas do grupo sem poder alterar", async () => {
@@ -253,8 +268,7 @@ async function jornada(nome, contexto) {
     await pagina.waitForFunction(() => /Importados: 1 grupo/.test(document.getElementById("facilitador-status").textContent));
     assert.match(await pagina.locator('.lista-grupos tr[data-grupo="grupo-b-teste-b"]').textContent(), /4\/26/);
     await pagina.click('.lista-grupos [data-acao="resultados"]');
-    await pagina.click('.etapa >> text="Ligações"');
-    assert.equal(await pagina.locator("#matriz td.ligado").count(), 5);
+    assert.equal(await pagina.locator("#mapa-destaque .meta.destaque").count(), 23);
     await pagina.click("#btn-voltar-facilitador");
     await pagina.click('.lista-grupos [data-acao="apagar"]');
     await pagina.fill("#confirmar-nome", "grupo b teste b");
@@ -277,6 +291,7 @@ async function jornada(nome, contexto) {
 try {
   await jornada("computador", { viewport: { width: 1366, height: 800 } });
   await jornada("celular", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await jornada("computador-tela7", { viewport: { width: 1366, height: 800 } }, true);
 } finally {
   await navegador.close();
   servidor.close();

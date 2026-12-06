@@ -17,7 +17,7 @@ Para cada meta, o grupo marca os processos que contribuem diretamente para ela. 
 4. **Ligar metas:** clicar numa meta abre a cadeia com os processos marcáveis e o botão **Confirmar**, em qualquer ordem e com progresso. ✓ = confirmada sem processo; ✓✓ = confirmada com processo.
 5. **Metas sem processo**, em destaque no mapa.
 6. **Processos sem meta**, em destaque na cadeia (e macroprocessos sem nenhum processo ligado).
-7. **Ligações:** matriz metas × processos.
+7. **Ligações:** matriz metas × processos. **Oculta desde a v1.1.0**; para mostrar, troque `mostrarLigacoes: false` por `true` no `config.js`.
 
 ## Um grupo em vários computadores
 
@@ -36,7 +36,7 @@ Dá para abrir as telas e os resultados de cada grupo (só ver) e apagar um grup
 |---|---|
 | `index.html`, `css/`, `js/` | O painel (HTML, CSS e JavaScript, sem build) |
 | `js/dados.js` | Metas e processos. **Para mudar a atividade, edite só este arquivo.** |
-| `config.js` | Configuração do Firebase (`firebase: null` = modo demonstração). Modelo em `config.exemplo.js` |
+| `config.js` | Configuração do Firebase (`firebase: null` = modo demonstração) e `mostrarLigacoes` (tela 7). Modelo em `config.exemplo.js` |
 | `firestore.rules` | Regras de segurança do banco |
 | `logo-esquerda.png`, `logo-direita.png` | Logos do cabeçalho: CBMMT e FDC (as mesmas do `cadeia-valor`) |
 | `favicon.svg`, `favicon-32.png` | Ícone dos Painéis Gerenciais (do `padroes`) |

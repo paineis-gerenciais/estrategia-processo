@@ -19,6 +19,9 @@
     { n: 6, nome: "Processos sem meta" },
     { n: 7, nome: "Ligações" }
   ];
+  // EP_CONFIG.mostrarLigacoes: false oculta a tela 7 (matriz) para todos, grupos e facilitador.
+  var ULTIMA = C.mostrarLigacoes === false ? 6 : 7;
+  ETAPAS = ETAPAS.filter(function (e) { return e.n <= ULTIMA; });
   var AVANCAR = { 2: "Ver o mapa estratégico →", 3: "Começar a ligar as metas →", 4: "Ver resultados →", 5: "Processos sem meta →", 6: "Ver todas as ligações →" };
   var CHAVE_GRUPO = "estrategia-processo:grupo-atual";
   var CHAVE_SESSAO = "estrategia-processo:sessao";
@@ -72,7 +75,7 @@
   }
 
   function irPara(n, semFoco) {
-    if (n < 1 || n > 7 || n > s.maxEtapa) return;
+    if (n < 1 || n > ULTIMA || n > s.maxEtapa) return;
     s.etapa = n;
     mostrarSo(document.querySelector('.tela[data-etapa="' + n + '"]'));
     $("etapas").parentNode.hidden = false;
@@ -80,7 +83,7 @@
     desenharEtapas();
     $("navegacao").hidden = n === 1;
     $("btn-voltar").hidden = n <= 1;
-    $("btn-avancar").hidden = n === 7;
+    $("btn-avancar").hidden = n === ULTIMA;
     $("btn-avancar").textContent = AVANCAR[n] || "Avançar →";
     if (!semFoco) focarTopo();
   }
@@ -95,7 +98,7 @@
     irPara(s.etapa + 1);
   }
 
-  function liberarAte(n) { if (n > s.maxEtapa) s.maxEtapa = Math.min(7, n); }
+  function liberarAte(n) { if (n > s.maxEtapa) s.maxEtapa = Math.min(ULTIMA, n); }
 
   /* ---------- telas ---------- */
   function trocar(id, no) { var c = $(id); c.textContent = ""; if (Array.isArray(no)) no.forEach(function (x) { c.appendChild(x); }); else c.appendChild(no); }
@@ -283,7 +286,7 @@
     clearInterval(t.renovar); t.renovar = null;
     var u = t.ultima;
     t.vista = u === undefined || u === null ? u : { renovadaEmMs: u.renovadaEmMs, desde: Date.now() };
-    s.maxEtapa = 7;
+    s.maxEtapa = ULTIMA;
     clearInterval(t.conferir);
     t.conferir = setInterval(conferirTrava, Math.min(1000, RENOVAR_MS));
     mostrarFaixa();
@@ -362,7 +365,7 @@
       s.estado = carga.doc ? L.desserializar(D, carga.doc, limpo) : L.estadoVazio(limpo);
       try { raiz.sessionStorage.setItem(CHAVE_GRUPO, limpo); } catch (e) { /* sem sessão */ }
       var p = L.progresso(D, s.estado);
-      s.maxEtapa = p.pendentes === 0 ? 7 : p.confirmadas > 0 ? 4 : 2;
+      s.maxEtapa = p.pendentes === 0 ? ULTIMA : p.confirmadas > 0 ? 4 : 2;
       s.papel = trava.ok ? "editor" : "leitor";
       mostrarGrupo();
       observar(id);
@@ -443,7 +446,7 @@
     s.papel = "facilitador";
     s.vistoNoBanco = A.modo() === "firestore";
     s.estado = L.desserializar(D, f.docs[id], g ? g.nome : id);
-    s.maxEtapa = 7;
+    s.maxEtapa = ULTIMA;
     mostrarGrupo();
     mostrarFaixa();
     observar(id);
@@ -507,7 +510,9 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      statusFacilitador("Cópia baixada: " + nome + " (" + arq.grupos.length + (arq.grupos.length === 1 ? " grupo)." : " grupos)."));
+      var cheia = A.modo() === "firestore" && itens.length >= A.LIMITE_LISTA;
+      statusFacilitador("Cópia baixada: " + nome + " (" + arq.grupos.length + (arq.grupos.length === 1 ? " grupo)." : " grupos).") +
+        (cheia ? " Atenção: a cópia tem só os " + A.LIMITE_LISTA + " primeiros grupos; apague grupos antigos e exporte de novo." : ""), cheia);
     }, function () { statusFacilitador("Não foi possível ler os grupos para a cópia. Confira a internet e tente de novo.", true); });
   }
 
@@ -557,15 +562,23 @@
   }
 
   function importarConfirmado() {
-    var lista = f.importando || [];
     var btn = $("btn-importar-confirmar");
     btn.disabled = true;
     btn.textContent = "Importando…";
-    A.importar(lista).then(function () {
+    var lista = [], foraAgora = 0;
+    // Confere de novo quem está em uso: um grupo pode ter começado a ser editado depois da escolha do arquivo.
+    A.listar().then(function (itens) {
+      var agora = Date.now(), emUso = {};
+      itens.forEach(function (i) { if (L.travaEmUso(i.trava, agora, VALIDADE_MS)) emUso[i.id] = true; });
+      lista = (f.importando || []).filter(function (g) { return !emUso[g.id]; });
+      foraAgora = (f.importando || []).length - lista.length;
+      return lista.length ? A.importar(lista) : null;
+    }).then(function () {
       btn.textContent = "Importar";
       $("dlg-importar").close();
       f.importando = null;
-      atualizarLista("Importados: " + lista.length + (lista.length === 1 ? " grupo." : " grupos."));
+      atualizarLista("Importados: " + lista.length + (lista.length === 1 ? " grupo." : " grupos.") +
+        (foraAgora ? " " + foraAgora + " ficou(aram) de fora porque entrou(aram) em uso." : ""));
     }, function () {
       btn.textContent = "Importar";
       btn.disabled = false;

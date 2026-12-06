@@ -39,6 +39,8 @@ Não publique à mão. Passo a passo em `IMPLANTACAO.md`.
 
 ## Dados e segurança
 
+- Tela 7 (matriz): `EP_CONFIG.mostrarLigacoes` (`false` no `config.js` desde a v1.1.0, oculta para todos; ausente ou `true` mostra).
+  A jornada (`npm run test:e2e`) roda com a tela oculta no computador e no celular e com ela ligada numa terceira rodada.
 - Firebase: projeto `estrategia-processo` (plano Spark, Firestore em southamerica-east1). Com `firebase: null` no `config.js`, **modo demonstração** (localStorage).
 - Coleção `grupos`, um documento por grupo, id = nome sem acento, minúsculo, com hífens (`js/logica.js`, `idGrupo`).
   Formato `versaoDados: 1`: `{ nome, ligacoes: ["M1:P01"], confirmadas: ["M1"], versaoDados, atualizadoEm }`.
