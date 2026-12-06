@@ -4,6 +4,21 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões: 
 
 ## [Não publicado]
 
+## [1.1.0] — 2026-12-06
+
+### Adicionado
+- Trava de edição: o primeiro computador a abrir um grupo edita; os outros só veem, com as mudanças em tempo real. Se quem edita ficar 1 minuto sem dar sinal (página fechada, sem internet) ou trocar de grupo, quem está vendo assume sozinho, com o aviso "Agora você pode editar". A trava vale só na tela, risco aceito na issue #4. Coleção nova `travas` no Firestore (#4).
+- Tela do facilitador (botão "Facilitador" no alto, sem senha): lista dos grupos com metas confirmadas (x/26), ligações, última gravação e "em uso agora"; abrir as telas e os resultados de cada grupo só para ver; apagar um grupo de vez, digitando o nome para confirmar (#4).
+- Cópia de segurança na tela do facilitador: **Exportar JSON** baixa todos os grupos num arquivo; **Importar JSON** confere o arquivo, mostra o que vai ser criado ou substituído e grava tudo de uma vez. Grupos em uso agora ficam de fora; grupo que já existe mantém o nome gravado (#4).
+
+### Alterado
+- Tela 4 (ligar metas): sai o "a fazer" e o número de processos dos botões. Meta confirmada sem processo mostra ✓; confirmada com processo, ✓✓ (#4).
+- "Ver resultados" vai direto à tela 5, sem o aviso de metas pendentes (#4).
+- Tela 7 (Ligações, matriz) oculta para todos, grupos e facilitador: a tela 6 passa a ser a última. Chave `mostrarLigacoes` no `config.js` (`true` mostra de novo) (#4).
+- Regras do Firestore: a coleção `grupos` passa a permitir listar e apagar (tela do facilitador); `travas` só aceita `{ sessao, renovadaEm }` com data do servidor; listas limitadas a 200 documentos por leitura (#4).
+- Importar confere de novo, na hora de gravar, quem está em uso; exportar avisa quando a cópia chega ao limite de 200 grupos (#4).
+- Grupo apagado pelo facilitador não é recriado por uma gravação que ainda estava a caminho (#4).
+
 ## [1.0.1] — 2026-12-06
 
 ### Alterado

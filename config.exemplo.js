@@ -9,5 +9,7 @@ window.EP_CONFIG = {
     messagingSenderId: "COLE_AQUI",
     appId: "COLE_AQUI"
   },
-  colecao: "grupos"
+  colecao: "grupos",
+  // Tela 7 (Ligações, matriz metas × processos): false oculta para todos; true mostra.
+  mostrarLigacoes: false
 };

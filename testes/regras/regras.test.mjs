@@ -2,7 +2,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, limit, serverTimestamp, Timestamp } from "firebase/firestore";
 
 let amb, db;
 
@@ -84,12 +84,40 @@ test("recusa id fora do formato (o app gera sempre minúsculas, números e hífe
   await assertFails(getDoc(doc(db, "grupos", "Grupo 3")));
 });
 
-test("ninguém lista todos os grupos nem apaga pelo app", async () => {
+test("a tela do facilitador lista e apaga grupos (risco aceito na issue #4)", async () => {
   await amb.withSecurityRulesDisabled(async (c) => {
     await setDoc(doc(c.firestore(), "grupos", "grupo-1"), { nome: "Grupo 1", ligacoes: [], confirmadas: [], versaoDados: 1, atualizadoEm: Timestamp.now() });
   });
+  await assertSucceeds(getDocs(query(collection(db, "grupos"), limit(200))));
   await assertFails(getDocs(collection(db, "grupos")));
-  await assertFails(deleteDoc(doc(db, "grupos", "grupo-1")));
+  await assertFails(getDocs(query(collection(db, "grupos"), limit(201))));
+  await assertSucceeds(deleteDoc(doc(db, "grupos", "grupo-1")));
+  await assertFails(deleteDoc(doc(db, "grupos", "Grupo 1")));
+});
+
+const SESSAO = "abcdefghij0123456789";
+
+test("trava: cria, renova, lê, lista e apaga no formato exato", async () => {
+  const ref = doc(db, "travas", "grupo-3");
+  await assertSucceeds(setDoc(ref, { sessao: SESSAO, renovadaEm: serverTimestamp() }));
+  await assertSucceeds(setDoc(ref, { sessao: "z".repeat(20), renovadaEm: serverTimestamp() }));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(getDocs(query(collection(db, "travas"), limit(200))));
+  await assertFails(getDocs(collection(db, "travas")));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test("trava: recusa sessão fora do formato, campos a mais ou faltando, data do navegador e id inválido", async () => {
+  const ref = doc(db, "travas", "grupo-3");
+  await assertFails(setDoc(ref, { sessao: "curta", renovadaEm: serverTimestamp() }));
+  await assertFails(setDoc(ref, { sessao: "ABCDEFGHIJ0123456789", renovadaEm: serverTimestamp() }));
+  await assertFails(setDoc(ref, { sessao: "x".repeat(1000), renovadaEm: serverTimestamp() }));
+  await assertFails(setDoc(ref, { sessao: 12345, renovadaEm: serverTimestamp() }));
+  await assertFails(setDoc(ref, { sessao: SESSAO, renovadaEm: serverTimestamp(), extra: 1 }));
+  await assertFails(setDoc(ref, { sessao: SESSAO }));
+  await assertFails(setDoc(ref, { sessao: SESSAO, renovadaEm: Timestamp.fromDate(new Date("2020-01-01")) }));
+  await assertFails(setDoc(doc(db, "travas", "Grupo 3"), { sessao: SESSAO, renovadaEm: serverTimestamp() }));
+  await assertFails(setDoc(doc(db, "travas", "grupo-3", "sub", "x"), { a: 1 }));
 });
 
 test("qualquer outra coleção é fechada", async () => {
